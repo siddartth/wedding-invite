@@ -133,9 +133,17 @@
           "$ref": "#/$defs/localizedOptional",
           "description": "the line between the hosts and the names, like \"cordially invite you to the wedding of our daughter\""
         },
+        "bride_grandparents": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "a line under the couple's names, above under_names, like \"Granddaughter of ...\""
+        },
         "under_names": {
           "$ref": "#/$defs/localizedOptional",
           "description": "a line under the couple's names, like \"S/o ...\""
+        },
+        "groom_grandparents": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "a line below under_names, like \"Grandson of ...\""
         },
         "show_schedule": {
           "type": "boolean",
@@ -147,7 +155,11 @@
           "$ref": "#/$defs/localizedOptional",
           "description": "closing line at the bottom of the card, like \"With best compliments from\""
         },
-        "compliments_names": { "$ref": "#/$defs/localizedOptional" }
+        "compliments_names": { "$ref": "#/$defs/localizedOptional" },
+        "compliments_names_2": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "a second line of names under compliments_names"
+        }
       }
     },
 

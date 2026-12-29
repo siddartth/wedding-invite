@@ -205,6 +205,38 @@ test('the invite card shows the hosts, name titles and the line under the names'
   assert.ok(!page.includes('class="compliments-from"'), 'empty lines are left out');
 });
 
+test('the invite card shows the grandparents lines around the line under the names and a second compliments names line', () => {
+  const page = buildSite((c) => {
+    c.hero.bride_grandparents = allLangs('Granddaughter of G & H');
+    c.hero.under_names = allLangs('S/o Smt. C & Late Sri D');
+    c.hero.groom_grandparents = allLangs('Grandson of Late Sri I & J');
+    c.hero.compliments_from = allLangs('With best compliments from');
+    c.hero.compliments_names = allLangs('E & F');
+    c.hero.compliments_names_2 = allLangs('K & L');
+  }).read('index.html');
+  const lines = [...page.matchAll(/<p class="(under-names|compliments-from|compliments-names)">(.*?)<\/p>/g)].map((m) => m[2]);
+  assert.deepEqual(lines, [
+    'Granddaughter of G &amp; H',
+    'S/o Smt. C &amp; Late Sri D',
+    'Grandson of Late Sri I &amp; J',
+    'With best compliments from',
+    'E &amp; F',
+    'K &amp; L',
+  ]);
+  assert.ok(page.indexOf('id="couple-names"') < page.indexOf('Granddaughter of'), 'the grandparents lines come after the names');
+
+  const empty = buildSite((c) => {
+    c.hero.bride_grandparents = allLangs('');
+    c.hero.under_names = allLangs('S/o Smt. C & Late Sri D');
+    c.hero.groom_grandparents = allLangs('');
+    c.hero.compliments_from = allLangs('');
+    c.hero.compliments_names = allLangs('');
+    c.hero.compliments_names_2 = allLangs('K & L');
+  }).read('index.html');
+  assert.equal([...empty.matchAll(/class="under-names"/g)].length, 1, 'empty grandparents lines are left out');
+  assert.match(empty, /<div class="compliments">\s*<p class="compliments-names">K &amp; L<\/p>\s*<\/div>/);
+});
+
 test('the invite card lists each event with its date and time, keeping invite-only events hidden', () => {
   const page = buildSite((c) => {
     c.events.items.find((e) => e.id === 'reception').time_label = allLangs('from 6:30 p.m. onwards');

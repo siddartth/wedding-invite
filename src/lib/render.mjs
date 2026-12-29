@@ -240,11 +240,13 @@ function renderHero(ctx, countdownEvent) {
     </div>`
     : '';
 
-  const compliments = L(hero.compliments_from) || L(hero.compliments_names)
+  const underNames = [hero.bride_grandparents, hero.under_names, hero.groom_grandparents].map(L).filter(Boolean);
+  const complimentsNames = [hero.compliments_names, hero.compliments_names_2].map(L).filter(Boolean);
+  const compliments = L(hero.compliments_from) || complimentsNames.length
     ? html`
     <div class="compliments">
       ${L(hero.compliments_from) ? html`<p class="compliments-from">${L(hero.compliments_from)}</p>` : ''}
-      ${L(hero.compliments_names) ? html`<p class="compliments-names">${L(hero.compliments_names)}</p>` : ''}
+      ${complimentsNames.map((names) => html`<p class="compliments-names">${names}</p>`)}
     </div>`
     : '';
 
@@ -266,7 +268,7 @@ function renderHero(ctx, countdownEvent) {
       <span class="amp" aria-hidden="true">&amp;</span><span class="visually-hidden"> &amp; </span>
       ${name(second)}
     </h1>
-    ${L(hero.under_names) ? html`<p class="under-names">${L(hero.under_names)}</p>` : ''}
+    ${underNames.map((line) => html`<p class="under-names">${line}</p>`)}
     ${divider()}
     ${schedule.length
       ? html`${scheduleList}${venueBlock ? html`${divider()}${venueBlock}` : ''}`

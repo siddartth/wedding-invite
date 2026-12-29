@@ -63,7 +63,7 @@
   },
 
   "hero": {
-    "_help": "The invite card at the top, in this order: hosts, invitation, the couple's names, under_names, then the schedule (every shown event with its date and time, and the venue) and the compliments lines. Any line set to \"\" is left out. eyebrow: an optional small heading above the hosts. show_schedule: false replaces the schedule with date_label (\"\" = the countdown event's date) and location.",
+    "_help": "The invite card at the top, in this order: hosts, invitation, the couple's names, then three small lines under the names (bride_grandparents, under_names, groom_grandparents), then the schedule (every shown event with its date and time, and the venue) and the compliments lines (compliments_from, then the names: compliments_names, and compliments_names_2 on its own line below it). Any line set to \"\" is left out. eyebrow: an optional small heading above the hosts. show_schedule: false replaces the schedule with date_label (\"\" = the countdown event's date) and location.",
     "_review": "Tamil and Telugu lines are drafts — please have a native speaker check them.",
     "eyebrow": { "en": "", "ta": "", "te": "" },
     "hosts": {
@@ -76,10 +76,16 @@
       "ta": "எங்கள் அன்பு மகளின் திருமணத்திற்குத் தங்களை அன்புடன் அழைக்கிறோம்",
       "te": "మా కుమార్తె వివాహానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము"
     },
+    "bride_grandparents": { "en": "", "ta": "", "te": "" },
     "under_names": {
       "en": "S/o Smt. Vimal Vasantha Prabhu & Late Sri V. Vasantha Prabhu",
       "ta": "திருமதி விமல் வசந்த பிரபு & அமரர் திரு. வி. வசந்த பிரபு அவர்களின் அன்பு மகன்",
       "te": "శ్రీమతి విమల్ వసంత ప్రభు & కీ.శే. శ్రీ వి. వసంత ప్రభు గార్ల కుమారుడు"
+    },
+    "groom_grandparents": {
+      "en": "Grandson of Late Sri Venkatachalam & Late Smt. Ramani and Sri Rajagopalan Sundaram & Smt. Mythili Rajagopalan",
+      "ta": "அமரர் திரு. வெங்கடாசலம் & அமரர் திருமதி ரமணி, திரு. ராஜகோபாலன் சுந்தரம் & திருமதி மைதிலி ராஜகோபாலன் அவர்களின் அன்பு பேரன்",
+      "te": "కీ.శే. శ్రీ వెంకటాచలం & కీ.శే. శ్రీమతి రమణి, శ్రీ రాజగోపాలన్ సుందరం & శ్రీమతి మైథిలి రాజగోపాలన్ గార్ల మనవడు"
     },
     "show_schedule": true,
     "date_label": { "en": "", "ta": "", "te": "" },
@@ -93,6 +99,11 @@
       "en": "Chandana & Abishek",
       "ta": "சந்தனா & அபிஷேக்",
       "te": "చందన & అభిషేక్"
+    },
+    "compliments_names_2": {
+      "en": "Kunnal & Lakshmi",
+      "ta": "குணால் & லக்ஷ்மி",
+      "te": "కునాల్ & లక్ష్మి"
     }
   },
 
