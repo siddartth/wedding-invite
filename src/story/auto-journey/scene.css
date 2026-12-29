@@ -1,0 +1,178 @@
+/* Chapter "auto-journey": a Chennai auto-rickshaw crosses the street.
+   Driven only by --p (0 → 1) on the root; --p: 0.5 is the poster frame,
+   where the auto sits exactly where it is painted on the plate. */
+.scene--auto-journey {
+  /* Auto box at p = 0.5, in % of the frame (= plate, both 4:5). */
+  --aj-x: 19%;
+  --aj-y: 49.5%;
+  --aj-w: 62%;
+  /* auto.webp intrinsic size, and its painted wheels (image px). */
+  --aj-iw: 1000;
+  --aj-ih: 700;
+  /* Start/end offset from the painted spot, in auto widths. */
+  --aj-span: 140%;
+  /* Wheel turns over the whole crossing ≈ 2·span·iw / (2π·r). */
+  --aj-turns: 5.7;
+
+  --aj-p: clamp(0, var(--p, 0.5), 1);
+  /* Empty street for the first/last 6% of the chapter. */
+  --aj-q: clamp(0, (var(--aj-p) - 0.06) / 0.88, 1);
+  --aj-d: calc(var(--aj-q) - 0.5);
+  /* Eased progress: quick entry/exit, lingers mid-frame. e(0)=0, e(.5)=.5, e(1)=1. */
+  --aj-e: calc(0.5 + 0.45 * var(--aj-d) + 2.2 * var(--aj-d) * var(--aj-d) * var(--aj-d));
+
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fbf5e8;
+}
+
+/* Gentle camera follow: pans with the auto and eases in a touch. */
+.scene--auto-journey .aj-cam {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: translateX(calc((0.5 - var(--aj-p)) * 4%)) scale(calc(1.04 + 0.04 * var(--aj-p)));
+  will-change: transform;
+}
+
+.scene--auto-journey .aj-plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.scene--auto-journey .aj-auto {
+  position: absolute;
+  left: var(--aj-x);
+  top: var(--aj-y);
+  width: var(--aj-w);
+  aspect-ratio: var(--aj-iw) / var(--aj-ih);
+  transform: translateX(calc((var(--aj-e) - 0.5) * 2 * var(--aj-span)));
+  will-change: transform;
+}
+
+.scene--auto-journey .aj-shadow {
+  position: absolute;
+  left: 9%;
+  right: 3%;
+  top: 92%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(48 30 18 / 0.4), rgb(48 30 18 / 0));
+}
+
+.scene--auto-journey .aj-body,
+.scene--auto-journey .aj-shake {
+  position: absolute;
+  inset: 0;
+}
+
+.scene--auto-journey .aj-auto-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+
+/* Spinning wheels: a circular window onto the painted wheel, rotated. */
+.scene--auto-journey .aj-wheel {
+  position: absolute;
+  left: calc((var(--cx) - var(--r)) / var(--aj-iw) * 100%);
+  top: calc((var(--cy) - var(--r)) / var(--aj-ih) * 100%);
+  width: calc(2 * var(--r) / var(--aj-iw) * 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  transform: rotate(calc((var(--aj-e) - 0.5) * var(--aj-turns) * 1turn));
+  will-change: transform;
+}
+
+.scene--auto-journey .aj-wheel--rear {
+  --cx: 290;
+  --cy: 610;
+  --r: 81;
+}
+
+.scene--auto-journey .aj-wheel--front {
+  --cx: 835;
+  --cy: 610;
+  --r: 81;
+}
+
+.scene--auto-journey .aj-wheel img {
+  position: absolute;
+  display: block;
+  width: calc(var(--aj-iw) / (2 * var(--r)) * 100%);
+  height: auto;
+  max-width: none;
+  left: calc((var(--r) - var(--cx)) / (2 * var(--r)) * 100%);
+  top: calc((var(--r) - var(--cy)) / (2 * var(--r)) * 100%);
+}
+
+/* Road bumps: tied to distance travelled, so they calm down mid-frame. */
+@supports (width: calc(sin(1rad) * 1px)) {
+  .scene--auto-journey .aj-body {
+    --aj-b: calc((var(--aj-e) - 0.5) * 1rad);
+    transform-origin: 30% 88%;
+    transform:
+      translateY(calc((sin(var(--aj-b) * 70) * 0.4 + sin(var(--aj-b) * 23) * 0.2) * -1%))
+      rotate(calc(sin(var(--aj-b) * 41) * 0.45deg));
+  }
+}
+
+/* Exhaust puffs at the rear; idle-only, hidden in the static poster. */
+.scene--auto-journey .aj-puffs {
+  position: absolute;
+  left: -15%;
+  top: 66%;
+  width: 26%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.scene--auto-journey .aj-puff {
+  fill: #efe4cf;
+  stroke: rgb(70 50 35 / 0.35);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene--auto-journey .aj-shake {
+    animation: auto-journey-idle 0.24s ease-in-out infinite alternate;
+  }
+
+  .scene--auto-journey .aj-puff {
+    animation: auto-journey-puff 1.5s ease-out infinite;
+  }
+
+  .scene--auto-journey .aj-puff--2 {
+    animation-delay: -0.5s;
+  }
+
+  .scene--auto-journey .aj-puff--3 {
+    animation-delay: -1s;
+  }
+}
+
+@keyframes auto-journey-idle {
+  from { transform: translateY(0); }
+  to { transform: translateY(-0.35%); }
+}
+
+@keyframes auto-journey-puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.35); }
+  15% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(-70px, -20px) scale(1.7); }
+}
