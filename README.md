@@ -135,7 +135,7 @@ If you get it wrong, nothing breaks. The check tells you the line number and wha
 | Section | What it controls |
 |---|---|
 | `site` | The browser tab title and the **WhatsApp link preview** (`title`, `description`, `og_image`), the languages and the default language. `url` can stay `""`; it's filled in automatically. `allow_search_engines: false` keeps the invite out of Google search results. |
-| `features` | **Show/hide whole sections** with `true`/`false`: `blessing`, `family`, `countdown`, `story`, `events`, `rsvp`, `music`, `language_switcher`. |
+| `features` | **Show/hide whole sections** with `true`/`false`: `blessing`, `family`, `countdown`, `story`, `events`, `rsvp`, `music`, `language_switcher` (the floating English / தமிழ் / తెలుగు pill at the top; its look is fixed and follows your `theme` colours). |
 | `theme` | Colours (hex codes like `#7a1f2b`) and the decoration (`motif`): `"garlands"` for jasmine–marigold garlands, brass lamps and a kolam knot like the printed invite, `"kolam"` for kolam knots only, or `"none"` for a plain page. `primary` is the maroon of headings and buttons, `accent` the gold of the names, dividers and kolam. |
 | `couple` | Names in each language, which name comes first, the titles shown before the names on the invite card (`bride_prefix` "Chi. Sow.", `groom_prefix` "Chi."), the hashtag (`""` hides it), the monogram, and the couple's portrait. |
 | `hero` | The **invite card** at the top of the page. See [Change the invite card](#change-the-invite-card-top-of-the-page). |
