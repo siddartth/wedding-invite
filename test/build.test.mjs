@@ -188,21 +188,74 @@ test('two scenes cannot share an element id or a @keyframes name', () => {
   });
 });
 
-test('the invite card shows the hosts, name titles and the line under the names', () => {
+const heroCard = (page) => page.slice(page.indexOf('<section class="hero"'), page.indexOf('</section>', page.indexOf('<section class="hero"')));
+
+test('the invite card opens with the invitation and both names on one line, then the schedule and both families', () => {
   const page = buildSite((c) => {
-    c.hero.hosts = allLangs('Smt. A & Sri. B');
-    c.hero.invitation = allLangs('cordially invite you to the wedding of our daughter');
+    c.hero.invitation = allLangs('Our families joyfully invite you to the wedding of');
     c.couple.bride_prefix = allLangs('Chi. Sow.');
-    c.hero.under_names = allLangs('S/o Smt. C & Late Sri D');
+    c.hero.families_from = allLangs('With love from');
+    c.hero.bride_parents = allLangs('Smt. A & Sri B');
+    c.hero.groom_parents = allLangs('Smt. C & Late Sri D');
+    c.hero.blessings_from = allLangs('With the blessings of');
+    c.hero.bride_grandparents = allLangs('G & H');
+    c.hero.groom_grandparents = allLangs('Late Sri I & J');
+    c.hero.compliments_from = allLangs('With best compliments from');
     c.hero.compliments_names = allLangs('E & F');
+    c.hero.compliments_names_2 = allLangs('K & L');
   }).read('index.html');
-  assert.ok(page.includes('<p class="hosts">Smt. A &amp; Sri. B</p>'));
-  assert.ok(page.includes('<p class="invitation">cordially invite you to the wedding of our daughter</p>'));
-  assert.ok(page.includes('<span class="name"><span class="name-prefix">Chi. Sow.</span> [Bride]</span>'));
-  assert.ok(page.includes('<span class="name">[Groom]</span>'), 'no title when groom_prefix is not set');
-  assert.ok(page.includes('<p class="under-names">S/o Smt. C &amp; Late Sri D</p>'));
-  assert.ok(page.includes('<p class="compliments-names">E &amp; F</p>'));
-  assert.ok(!page.includes('class="compliments-from"'), 'empty lines are left out');
+  const card = heroCard(page);
+  assert.ok(card.includes('<p class="invitation">Our families joyfully invite you to the wedding of</p>'));
+  assert.match(
+    card,
+    /<h1 id="couple-names" class="couple-names">\s*<span class="name"><span class="name-prefix">Chi\. Sow\.<\/span> \[Bride\]<\/span> <span class="amp" aria-hidden="true">&amp;<\/span><span class="visually-hidden"> &amp; <\/span>&nbsp;<span class="name">\[Groom\]<\/span>\s*<\/h1>/,
+    'both names on one line, the second glued to the "&"',
+  );
+  const lines = [...card.matchAll(/<p class="(families-from|parents|parents-amp|families-label|grandparents)">(.*?)<\/p>/g)].map((m) => m[2].replace(/<[^>]+>/g, ''));
+  assert.deepEqual(lines, [
+    'With love from',
+    'Smt. A &amp; Sri B',
+    '&amp;',
+    'Smt. C &amp; Late Sri D',
+    'With the blessings of',
+    'G &amp; H',
+    'Late Sri I &amp; J',
+    'With best compliments from',
+  ]);
+  assert.ok(
+    card.includes('<p class="grandparents"><span class="together">Late Sri I</span> <span class="together">&amp; J</span></p>'),
+    'long lines wrap only between people',
+  );
+  assert.ok(card.includes('<p class="compliments-names"><span class="together">E &amp; F&nbsp;<span class="names-sep" aria-hidden="true">·</span><span class="visually-hidden">,</span></span> <span class="together">K &amp; L</span></p>'));
+  const order = ['class="invitation"', 'id="couple-names"', 'class="schedule"', 'class="families"', 'class="hashtag"'].map((s) => card.indexOf(s));
+  assert.ok(order.every((at, i) => at > -1 && (i === 0 || at > order[i - 1])), `card order: ${order}`);
+  assert.ok(!card.includes('class="hosts"') && !card.includes('class="under-names"'));
+});
+
+test('the invite card leaves out empty family lines, with their "&", "·" or label when the whole group is empty', () => {
+  const page = heroCard(buildSite((c) => {
+    c.hero.families_from = allLangs('With love from');
+    c.hero.bride_parents = allLangs('');
+    c.hero.groom_parents = allLangs('Smt. C & Late Sri D');
+    c.hero.blessings_from = allLangs('With the blessings of');
+    c.hero.bride_grandparents = allLangs('');
+    c.hero.groom_grandparents = allLangs('');
+    c.hero.compliments_from = allLangs('With best compliments from');
+    c.hero.compliments_names = allLangs('');
+    c.hero.compliments_names_2 = allLangs('K & L');
+  }).read('index.html'));
+  assert.match(page, /<p class="families-from">With love from<\/p>\s*<p class="parents"><span class="together">Smt\. C<\/span> <span class="together">&amp; Late Sri D<\/span><\/p>/);
+  assert.ok(!page.includes('class="parents-amp"'), 'no "&" with only one parents line');
+  assert.ok(!page.includes('With the blessings of') && !page.includes('class="grandparents"'), 'no label over empty grandparents lines');
+  assert.ok(page.includes('<p class="compliments-names"><span class="together">K &amp; L</span></p>'));
+  assert.ok(!page.includes('class="names-sep"'));
+
+  const none = heroCard(buildSite((c) => {
+    for (const key of ['bride_parents', 'groom_parents', 'bride_grandparents', 'groom_grandparents', 'compliments_names', 'compliments_names_2']) c.hero[key] = allLangs('');
+    c.hero.families_from = allLangs('With love from');
+    c.hero.compliments_from = allLangs('With best compliments from');
+  }).read('index.html'));
+  assert.ok(!none.includes('class="families"') && !none.includes('With love from') && !none.includes('With best compliments from'));
 });
 
 test('the invite card lists each event with its date and time, keeping invite-only events hidden', () => {
