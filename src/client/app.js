@@ -218,40 +218,6 @@
     return s.replace(/\D/g, '').length;
   };
 
-  var validate = function () {
-    var problems = [];
-    var check = function (el, text) {
-      if (!el) return;
-      var container = fieldOf(el);
-      setError(container, text);
-      if (text) problems.push(container);
-    };
-
-    check(control('name'), value('name') ? '' : msg.required_field);
-    check(document.getElementById('rsvp-attending'), attendingValue() ? '' : msg.required_field);
-
-    var attending = attendingValue() === 'yes';
-    var eventsBox = document.getElementById('rsvp-events');
-    if (eventsBox) {
-      var needEvent = attending && eventsBox.hasAttribute('data-required') && selectedEvents().length === 0;
-      check(eventsBox, needEvent ? msg.choose_event : '');
-    }
-    var dietary = control('dietary');
-    if (dietary) check(dietary, attending && dietary.required && !value('dietary') ? msg.required_field : '');
-
-    var phone = control('phone');
-    if (phone) {
-      var p = value('phone');
-      var phoneError = '';
-      if (!p && phone.required) phoneError = msg.required_field;
-      else if (p && (!/^[0-9+()\-\s.]{6,30}$/.test(p) || digits(p) < 6)) phoneError = msg.invalid_phone;
-      check(phone, phoneError);
-    }
-    var message = control('message');
-    if (message) check(message, message.required && !value('message') ? msg.required_field : '');
-    return problems;
-  };
-
   var selectedEvents = function () {
     var ids = [];
     each('input[name="events"]:checked', function (input) {
@@ -259,6 +225,63 @@
     }, form);
     return ids;
   };
+
+  var isAttending = function () {
+    return attendingValue() === 'yes';
+  };
+
+  // One rule per field: returns the error text for its current value, or '' when it is fine.
+  var rules = [];
+  var rule = function (el, check) {
+    if (el) rules.push({ container: fieldOf(el), check: check });
+  };
+
+  rule(control('name'), function () {
+    return value('name') ? '' : msg.required_field;
+  });
+  rule(document.getElementById('rsvp-attending'), function () {
+    return attendingValue() ? '' : msg.required_field;
+  });
+  var eventsBox = document.getElementById('rsvp-events');
+  rule(eventsBox, function () {
+    var needEvent = isAttending() && eventsBox.hasAttribute('data-required') && selectedEvents().length === 0;
+    return needEvent ? msg.choose_event : '';
+  });
+  var dietary = control('dietary');
+  rule(dietary, function () {
+    return isAttending() && dietary.required && !value('dietary') ? msg.required_field : '';
+  });
+  var phone = control('phone');
+  rule(phone, function () {
+    var p = value('phone');
+    if (!p) return phone.required ? msg.required_field : '';
+    return !/^[0-9+()\-\s.]{6,30}$/.test(p) || digits(p) < 6 ? msg.invalid_phone : '';
+  });
+  var message = control('message');
+  rule(message, function () {
+    return message.required && !value('message') ? msg.required_field : '';
+  });
+
+  var validate = function () {
+    var problems = [];
+    rules.forEach(function (r) {
+      var text = r.check();
+      setError(r.container, text);
+      if (text) problems.push(r.container);
+    });
+    return problems;
+  };
+
+  // Once a field is showing an error, re-check it as the guest edits so a corrected entry
+  // loses its error straight away. Every flagged field is re-checked because some depend on
+  // others (e.g. answering "no" to attending clears a "choose an event" error).
+  var recheckFlagged = function () {
+    rules.forEach(function (r) {
+      if (r.container.querySelector('[aria-invalid="true"]')) setError(r.container, r.check());
+    });
+  };
+  form.addEventListener('input', recheckFlagged);
+  form.addEventListener('change', recheckFlagged);
 
   var setStatus = function (text, isError) {
     status.textContent = text || '';
