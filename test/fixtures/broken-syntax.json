@@ -1,0 +1,7 @@
+{
+  "site": {
+    "title": { "en": "Our wedding" },
+    "languages": ["en", "ta", "te"],
+  },
+  "features": { "rsvp": true }
+}

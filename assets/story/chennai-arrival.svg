@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Placeholder illustration: a temple gopuram by the sea in Chennai">
+  <defs>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9e6c2"/>
+      <stop offset="1" stop-color="#f3c99a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#dawn)"/>
+  <circle cx="120" cy="120" r="46" fill="#f6d27a"/>
+  <g fill="#9c3b2f">
+    <path d="M330 300V96h-8l8-26h70l8 26h-8v204z" opacity="0.18"/>
+    <path d="M300 300l12-40h106l12 40z"/>
+    <path d="M314 260l10-36h82l10 36z"/>
+    <path d="M326 224l8-34h62l8 34z"/>
+    <path d="M336 190l8-30h42l8 30z"/>
+    <path d="M346 160l6-26h26l6 26z"/>
+    <path d="M340 134h50v-10h-50z"/>
+    <circle cx="350" cy="118" r="5"/>
+    <circle cx="365" cy="114" r="5"/>
+    <circle cx="380" cy="118" r="5"/>
+  </g>
+  <g fill="#f6e1b8">
+    <path d="M356 300v-26a9 9 0 0 1 18 0v26z"/>
+    <path d="M336 246h8v10h-8zM386 246h8v10h-8zM346 212h8v8h-8zM376 212h8v8h-8zM358 176h6v8h-6z"/>
+  </g>
+  <g fill="#7b1e2b">
+    <path d="M520 300V160l10-10 10 10v140z"/>
+    <path d="M514 160h32v-12h-32z"/>
+    <path d="M522 148l8-14 8 14z"/>
+    <path d="M520 200h20v10h-20zM520 240h20v10h-20z" fill="#f6e1b8"/>
+  </g>
+  <path d="M0 300h640v100H0z" fill="#3f7f8c"/>
+  <g fill="none" stroke="#e8f1ee" stroke-width="3" stroke-linecap="round" opacity="0.7">
+    <path d="M30 330c18-8 36-8 54 0s36 8 54 0"/>
+    <path d="M420 346c18-8 36-8 54 0s36 8 54 0 36-8 54 0"/>
+    <path d="M200 372c18-8 36-8 54 0s36 8 54 0"/>
+  </g>
+  <path d="M0 300c60-12 120-14 200-6 60 6 120 8 190 2 90-8 170-6 250 4v6H0z" fill="#ecd3a4"/>
+  <g fill="none" stroke="#3b2418" stroke-width="3" stroke-linecap="round">
+    <path d="M200 120c8-6 14-6 20 0 6-6 12-6 20 0"/>
+    <path d="M250 96c6-4 10-4 14 0 4-4 8-4 14 0"/>
+  </g>
+</svg>

@@ -1,0 +1,419 @@
+{
+  "$schema": "./schema/config.schema.json",
+  "_help": "This file controls EVERYTHING on the invite. Change the text between quotes, keep the quotes, commas and brackets. Keys that start with _ (like this one) are notes for you and never appear on the site. Text in [square brackets] is a placeholder to replace. THIS REPO IS PUBLIC: never put phone numbers, home addresses or private notes in this file. Full guide: README.md → 'Editing config.json'.",
+
+  "site": {
+    "_help": "default_language is shown at the main link; the others get /ta/ and /te/ links. title + description + og_image are what WhatsApp shows in the link preview.",
+    "default_language": "en",
+    "languages": ["en", "ta", "te"],
+    "timezone": "Asia/Kolkata",
+    "title": {
+      "en": "[Bride] & [Groom] — Wedding Invitation",
+      "ta": "[மணமகள்] & [மணமகன்] — திருமண அழைப்பிதழ்",
+      "te": "[వధువు] & [వరుడు] — వివాహ ఆహ్వానం"
+    },
+    "description": {
+      "en": "Join us in Chennai to celebrate our wedding.",
+      "ta": "எங்கள் திருமணக் கொண்டாட்டத்தில் கலந்துகொள்ள சென்னைக்கு வாருங்கள்.",
+      "te": "మా వివాహ వేడుకలో పాల్గొనడానికి చెన్నైకి రండి."
+    },
+    "og_image": "assets/og-image.png",
+    "url": "",
+    "allow_search_engines": false
+  },
+
+  "features": {
+    "_help": "true = show, false = hide. No quotes around true/false.",
+    "blessing": true,
+    "family": true,
+    "countdown": true,
+    "story": true,
+    "events": true,
+    "rsvp": true,
+    "music": true,
+    "language_switcher": true
+  },
+
+  "theme": {
+    "_help": "Colours are hex codes (pick one at https://htmlcolorcodes.com). motif: \"kolam\" or \"none\".",
+    "primary": "#7b1e2b",
+    "accent": "#c9a227",
+    "background": "#fbf4e6",
+    "surface": "#fffbf3",
+    "text": "#3b2418",
+    "motif": "kolam"
+  },
+
+  "couple": {
+    "_help": "order: \"bride_first\" or \"groom_first\". monogram: leave \"\" to use the first letters of the English names. illustration: \"\" shows the monogram; or a file like assets/couple.png, or an https:// link.",
+    "order": "bride_first",
+    "bride": { "en": "[Bride]", "ta": "[மணமகள்]", "te": "[వధువు]" },
+    "groom": { "en": "[Groom]", "ta": "[மணமகன்]", "te": "[వరుడు]" },
+    "hashtag": "#[BrideWedsGroom]",
+    "monogram": "",
+    "illustration": "",
+    "illustration_alt": {
+      "en": "Illustration of the couple",
+      "ta": "மணமக்களின் ஓவியம்",
+      "te": "వధూవరుల చిత్రం"
+    }
+  },
+
+  "hero": {
+    "_help": "date_label: leave \"\" to show the wedding date automatically (from the countdown event).",
+    "eyebrow": { "en": "Wedding Invitation", "ta": "திருமண அழைப்பிதழ்", "te": "వివాహ ఆహ్వానం" },
+    "date_label": { "en": "", "ta": "", "te": "" },
+    "location": { "en": "Chennai", "ta": "சென்னை", "te": "చెన్నై" }
+  },
+
+  "blessing": {
+    "en": "|| Sri Ganeshaya Namah ||",
+    "ta": "|| ஸ்ரீ கணேசாய நமஹ ||",
+    "te": "|| శ్రీ గణేశాయ నమః ||"
+  },
+
+  "family": {
+    "_help": "Write each line as a full sentence in each language. *_extra_line is optional (e.g. grandparents) — use \"\" to hide.",
+    "heading": {
+      "en": "With love from our families",
+      "ta": "எங்கள் குடும்பத்தினரின் அன்புடன்",
+      "te": "మా కుటుంబాల ప్రేమతో"
+    },
+    "invitation": {
+      "en": "With the blessings of our elders, we joyfully invite you and your family to celebrate the wedding of",
+      "ta": "பெரியோர்களின் நல்லாசியுடன் நடைபெறும் திருமண விழாவிற்கு உங்களையும் உங்கள் குடும்பத்தினரையும் அன்புடன் அழைக்கிறோம்",
+      "te": "పెద్దల ఆశీస్సులతో జరగనున్న వివాహ వేడుకకు మిమ్మల్ని, మీ కుటుంబాన్ని సాదరంగా ఆహ్వానిస్తున్నాము"
+    },
+    "bride_parents_line": {
+      "en": "Daughter of [Bride's parents' names]",
+      "ta": "[மணமகளின் பெற்றோர் பெயர்கள்] அவர்களின் அன்பு மகள்",
+      "te": "[వధువు తల్లిదండ్రుల పేర్లు] గారి కుమార్తె"
+    },
+    "bride_extra_line": {
+      "en": "Granddaughter of [Bride's grandparents' names]",
+      "ta": "[மணமகளின் தாத்தா பாட்டி பெயர்கள்] அவர்களின் பேத்தி",
+      "te": "[వధువు తాతయ్య నానమ్మల పేర్లు] గారి మనుమరాలు"
+    },
+    "groom_parents_line": {
+      "en": "Son of [Groom's parents' names]",
+      "ta": "[மணமகனின் பெற்றோர் பெயர்கள்] அவர்களின் அன்பு மகன்",
+      "te": "[వరుడి తల్లిదండ్రుల పేర్లు] గారి కుమారుడు"
+    },
+    "groom_extra_line": { "en": "", "ta": "", "te": "" },
+    "closing": {
+      "en": "Your presence and blessings are the greatest gift.",
+      "ta": "தங்கள் வருகையும் ஆசீர்வாதமுமே எங்களுக்குச் சிறந்த பரிசு.",
+      "te": "మీ రాక, మీ ఆశీస్సులే మాకు గొప్ప కానుక."
+    }
+  },
+
+  "countdown": {
+    "_help": "target_event must be the id of one of the events below.",
+    "target_event": "muhurtham",
+    "heading": {
+      "en": "Counting down to the big day",
+      "ta": "திருமண நாளுக்கு இன்னும்",
+      "te": "పెళ్లి రోజుకు ఇంకా"
+    },
+    "after_message": {
+      "en": "We're married! Thank you for all your blessings.",
+      "ta": "எங்கள் திருமணம் இனிதே நடந்தது! உங்கள் ஆசீர்வாதங்களுக்கு நன்றி.",
+      "te": "మా వివాహం శుభప్రదంగా జరిగింది! మీ ఆశీస్సులకు ధన్యవాదాలు."
+    }
+  },
+
+  "story": {
+    "_help": "Chapters appear in this order. In text, a blank line (\\n\\n) starts a new paragraph. image: a file in assets/ or an https:// link, or \"\" for none.",
+    "heading": { "en": "Our Story", "ta": "எங்கள் கதை", "te": "మా కథ" },
+    "intro": { "en": "", "ta": "", "te": "" },
+    "chapters": [
+      {
+        "id": "laguna-beach",
+        "place": {
+          "en": "Laguna Beach, California",
+          "ta": "லகுனா பீச், கலிபோர்னியா",
+          "te": "లగూనా బీచ్, కాలిఫోర్నియా"
+        },
+        "date_label": { "en": "[Month Year]", "ta": "[மாதம் ஆண்டு]", "te": "[నెల సంవత్సరం]" },
+        "title": {
+          "en": "Where it all began",
+          "ta": "எல்லாம் தொடங்கிய இடம்",
+          "te": "అంతా మొదలైన చోటు"
+        },
+        "text": {
+          "en": "[Tell the story of how you met at Laguna Beach — a few sentences is perfect.]",
+          "ta": "[லகுனா பீச்சில் நீங்கள் சந்தித்த கதையை சில வரிகளில் எழுதுங்கள்.]",
+          "te": "[లగూనా బీచ్‌లో మీరు ఎలా కలిశారో కొన్ని వాక్యాల్లో రాయండి.]"
+        },
+        "image": "assets/story/laguna-beach.svg",
+        "image_alt": {
+          "en": "Sunset over the waves at Laguna Beach",
+          "ta": "லகுனா பீச் அலைகளின் மேல் சூரிய அஸ்தமனம்",
+          "te": "లగూనా బీచ్ అలలపై సూర్యాస్తమయం"
+        }
+      },
+      {
+        "id": "auto-journey",
+        "place": { "en": "[Where the auto ride happened]", "ta": "[ஆட்டோ பயணம் நடந்த இடம்]", "te": "[ఆటో ప్రయాణం జరిగిన చోటు]" },
+        "date_label": { "en": "[Month Year]", "ta": "[மாதம் ஆண்டு]", "te": "[నెల సంవత్సరం]" },
+        "title": { "en": "The auto journey", "ta": "ஆட்டோ பயணம்", "te": "ఆటో ప్రయాణం" },
+        "text": {
+          "en": "[Share the auto-rickshaw adventure — where you were going and what happened on the way.]",
+          "ta": "[ஆட்டோ பயண அனுபவத்தைப் பகிருங்கள் — எங்கே சென்றீர்கள், வழியில் என்ன நடந்தது.]",
+          "te": "[ఆటో ప్రయాణ అనుభవాన్ని పంచుకోండి — ఎక్కడికి వెళ్తున్నారు, దారిలో ఏం జరిగింది.]"
+        },
+        "image": "assets/story/auto-journey.svg",
+        "image_alt": {
+          "en": "An auto-rickshaw on the road",
+          "ta": "சாலையில் ஒரு ஆட்டோ",
+          "te": "రోడ్డుపై ఒక ఆటో"
+        }
+      },
+      {
+        "id": "chennai-arrival",
+        "place": { "en": "Chennai", "ta": "சென்னை", "te": "చెన్నై" },
+        "date_label": { "en": "[Month Year]", "ta": "[மாதம் ஆண்டு]", "te": "[నెల సంవత్సరం]" },
+        "title": { "en": "Arriving in Chennai", "ta": "சென்னை வருகை", "te": "చెన్నై రాక" },
+        "text": {
+          "en": "[Describe arriving in Chennai and what came next.]",
+          "ta": "[சென்னைக்கு வந்ததையும் அதன் பிறகு நடந்ததையும் விவரியுங்கள்.]",
+          "te": "[చెన్నైకి వచ్చిన విషయం, ఆ తర్వాత ఏం జరిగిందో వివరించండి.]"
+        },
+        "image": "assets/story/chennai-arrival.svg",
+        "image_alt": {
+          "en": "A temple gopuram by the sea in Chennai",
+          "ta": "சென்னையில் கடலருகே ஒரு கோபுரம்",
+          "te": "చెన్నైలో సముద్రం దగ్గర ఒక గోపురం"
+        }
+      }
+    ]
+  },
+
+  "venues": {
+    "_help": "Each venue has an id (like \"main-hall\") that events point to. map_url: open the place in Google Maps → Share → Copy link. Do NOT put a private home address here.",
+    "main-hall": {
+      "name": {
+        "en": "[Kalyana Mandapam name]",
+        "ta": "[கல்யாண மண்டபத்தின் பெயர்]",
+        "te": "[కళ్యాణ మండపం పేరు]"
+      },
+      "address": {
+        "en": "[Street, Area], Chennai",
+        "ta": "[தெரு, பகுதி], சென்னை",
+        "te": "[వీధి, ప్రాంతం], చెన్నై"
+      },
+      "landmark": {
+        "en": "[Near a well-known landmark]",
+        "ta": "[அருகிலுள்ள அடையாளம்]",
+        "te": "[సమీపంలోని గుర్తు]"
+      },
+      "map_url": "https://maps.google.com/?q=Chennai"
+    },
+    "mehendi-venue": {
+      "name": {
+        "en": "[Pre-wedding venue name]",
+        "ta": "[திருமணத்திற்கு முந்தைய நிகழ்வு இடம்]",
+        "te": "[పెళ్లికి ముందు వేడుక జరిగే చోటు]"
+      },
+      "address": { "en": "[Area], Chennai", "ta": "[பகுதி], சென்னை", "te": "[ప్రాంతం], చెన్నై" },
+      "landmark": { "en": "", "ta": "", "te": "" },
+      "map_url": "https://maps.google.com/?q=Chennai"
+    }
+  },
+
+  "events": {
+    "_help": "Times use the format 2027-02-13T09:30:00+05:30 (date T time +05:30 for India) and drive the calendar buttons and countdown. time_label (optional) replaces the automatic time text. show: false hides an event. audiences: [\"family\"] shows the event ONLY on links ending in ?invite=family (convenience, not privacy).",
+    "heading": { "en": "Wedding Events", "ta": "திருமண நிகழ்வுகள்", "te": "వివాహ వేడుకలు" },
+    "items": [
+      {
+        "id": "mehendi",
+        "show": true,
+        "audiences": ["family"],
+        "title": { "en": "Mehendi & Sangeet", "ta": "மெஹந்தி & சங்கீத்", "te": "మెహందీ & సంగీత్" },
+        "description": {
+          "en": "An evening of henna, music and dance with close family.",
+          "ta": "நெருங்கிய குடும்பத்தினருடன் மருதாணி, இசை, நடனம் நிறைந்த ஒரு மாலை.",
+          "te": "సన్నిహిత కుటుంబ సభ్యులతో గోరింటాకు, సంగీతం, నృత్యాలతో ఒక సాయంత్రం."
+        },
+        "start": "2027-02-11T17:00:00+05:30",
+        "end": "2027-02-11T21:00:00+05:30",
+        "venue": "mehendi-venue",
+        "dress_code": { "en": "Festive colours", "ta": "பண்டிகை வண்ண உடைகள்", "te": "పండుగ రంగుల దుస్తులు" }
+      },
+      {
+        "id": "reception",
+        "show": true,
+        "audiences": [],
+        "title": { "en": "Reception", "ta": "வரவேற்பு", "te": "రిసెప్షన్" },
+        "description": {
+          "en": "Dinner and celebrations with family and friends.",
+          "ta": "குடும்பத்தினர் மற்றும் நண்பர்களுடன் விருந்து மற்றும் கொண்டாட்டம்.",
+          "te": "కుటుంబ సభ్యులు, స్నేహితులతో విందు మరియు వేడుక."
+        },
+        "start": "2027-02-12T18:30:00+05:30",
+        "end": "2027-02-12T22:00:00+05:30",
+        "venue": "main-hall",
+        "dress_code": { "en": "", "ta": "", "te": "" }
+      },
+      {
+        "id": "muhurtham",
+        "show": true,
+        "audiences": [],
+        "title": {
+          "en": "Muhurtham (Wedding Ceremony)",
+          "ta": "முகூர்த்தம் (திருமணம்)",
+          "te": "ముహూర్తం (వివాహ వేడుక)"
+        },
+        "description": {
+          "en": "Please arrive a little early so you are seated before the muhurtham.",
+          "ta": "முகூர்த்தத்திற்கு முன் அமர சற்று முன்னதாக வருகை தரவும்.",
+          "te": "ముహూర్తానికి ముందే కూర్చోవడానికి దయచేసి కొంచెం ముందుగా రండి."
+        },
+        "start": "2027-02-13T09:30:00+05:30",
+        "end": "2027-02-13T10:30:00+05:30",
+        "time_label": {
+          "en": "Muhurtham: 9:30 AM – 10:30 AM",
+          "ta": "முகூர்த்தம்: காலை 9:30 – 10:30",
+          "te": "ముహూర్తం: ఉదయం 9:30 – 10:30"
+        },
+        "venue": "main-hall",
+        "dress_code": { "en": "Traditional attire", "ta": "பாரம்பரிய உடை", "te": "సాంప్రదాయ దుస్తులు" }
+      }
+    ]
+  },
+
+  "audiences": {
+    "_help": "Names for special links. An event with \"audiences\": [\"family\"] only appears when the link ends with ?invite=family. Anyone who views the page source can still find it — this is a convenience, not privacy.",
+    "family": "Close family"
+  },
+
+  "rsvp": {
+    "_help": "open: false hides the form. deadline: after this time the form closes by itself (\"\" = no deadline). endpoint: paste your Apps Script web app URL ending in /exec (README step 2). fields: \"off\", \"optional\" or \"required\". In respond_by, {date} is replaced with the deadline date.",
+    "open": true,
+    "deadline": "2027-01-31T23:59:00+05:30",
+    "endpoint": "",
+    "max_guests": 6,
+    "fields": {
+      "guest_count": "required",
+      "events": "optional",
+      "phone": "optional",
+      "dietary": "off",
+      "message": "optional"
+    },
+    "heading": { "en": "RSVP", "ta": "வருகையை உறுதிசெய்யுங்கள்", "te": "మీ రాకను తెలియజేయండి" },
+    "prompt": {
+      "en": "Please let us know if you can join us.",
+      "ta": "நீங்கள் வருகை தருவீர்களா என்று எங்களுக்குத் தெரியப்படுத்துங்கள்.",
+      "te": "మీరు రాగలరో లేదో దయచేసి మాకు తెలియజేయండి."
+    },
+    "respond_by": {
+      "en": "Kindly respond by {date}",
+      "ta": "{date}க்குள் பதில் அளிக்கவும்",
+      "te": "దయచేసి {date} లోపు స్పందించండి"
+    },
+    "labels": {
+      "name": { "en": "Your name", "ta": "உங்கள் பெயர்", "te": "మీ పేరు" },
+      "attending": { "en": "Will you attend?", "ta": "நீங்கள் வருவீர்களா?", "te": "మీరు హాజరవుతారా?" },
+      "attending_yes": { "en": "Yes, with joy!", "ta": "ஆம், மகிழ்ச்சியுடன்!", "te": "అవును, సంతోషంగా!" },
+      "attending_no": { "en": "Sorry, can't make it", "ta": "மன்னிக்கவும், வர இயலாது", "te": "క్షమించండి, రాలేను" },
+      "guest_count": {
+        "en": "Number of guests (including you)",
+        "ta": "விருந்தினர் எண்ணிக்கை (உங்களையும் சேர்த்து)",
+        "te": "అతిథుల సంఖ్య (మీతో సహా)"
+      },
+      "events": {
+        "en": "Which events will you attend?",
+        "ta": "எந்த நிகழ்வுகளில் கலந்துகொள்வீர்கள்?",
+        "te": "మీరు ఏ వేడుకలకు హాజరవుతారు?"
+      },
+      "phone": { "en": "Phone / WhatsApp number", "ta": "தொலைபேசி / WhatsApp எண்", "te": "ఫోన్ / WhatsApp నంబర్" },
+      "dietary": { "en": "Dietary requirements", "ta": "உணவு விருப்பங்கள்", "te": "ఆహార అవసరాలు" },
+      "message": { "en": "Message for the couple", "ta": "மணமக்களுக்கு உங்கள் வாழ்த்து", "te": "వధూవరులకు మీ సందేశం" },
+      "optional": { "en": "(optional)", "ta": "(விருப்பத்தேர்வு)", "te": "(ఐచ్ఛికం)" },
+      "submit": { "en": "Send RSVP", "ta": "பதிலை அனுப்பு", "te": "స్పందన పంపండి" },
+      "sending": { "en": "Sending…", "ta": "அனுப்பப்படுகிறது…", "te": "పంపుతున్నాం…" },
+      "send_another": { "en": "Send another response", "ta": "மற்றொரு பதிலை அனுப்பு", "te": "మరో స్పందన పంపండి" }
+    },
+    "messages": {
+      "success": {
+        "en": "Thank you! Your RSVP has been received.",
+        "ta": "நன்றி! உங்கள் பதில் கிடைத்தது.",
+        "te": "ధన్యవాదాలు! మీ స్పందన మాకు అందింది."
+      },
+      "error": {
+        "en": "Sorry, something went wrong. Please try again in a moment.",
+        "ta": "மன்னிக்கவும், ஏதோ தவறு நடந்தது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "te": "క్షమించండి, ఏదో పొరపాటు జరిగింది. కొద్దిసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి."
+      },
+      "busy": {
+        "en": "Lots of RSVPs are arriving right now! Please try again in a minute.",
+        "ta": "இப்போது நிறைய பதில்கள் வருகின்றன! ஒரு நிமிடம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+        "te": "ఇప్పుడు చాలా స్పందనలు వస్తున్నాయి! దయచేసి ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి."
+      },
+      "closed": {
+        "en": "RSVPs are now closed. We look forward to seeing you!",
+        "ta": "பதில் அனுப்பும் காலம் முடிந்தது. உங்களைச் சந்திக்க ஆவலுடன் காத்திருக்கிறோம்!",
+        "te": "స్పందనల గడువు ముగిసింది. మిమ్మల్ని కలవడానికి ఎదురుచూస్తున్నాం!"
+      },
+      "unavailable": {
+        "en": "Online RSVP will open soon.",
+        "ta": "ஆன்லைன் பதில் விரைவில் தொடங்கும்.",
+        "te": "ఆన్‌లైన్ స్పందన త్వరలో ప్రారంభమవుతుంది."
+      },
+      "required_field": {
+        "en": "Please fill in this field.",
+        "ta": "இந்த விவரத்தை நிரப்பவும்.",
+        "te": "దయచేసి ఈ వివరాన్ని నింపండి."
+      },
+      "invalid_phone": {
+        "en": "Please enter a valid phone number.",
+        "ta": "சரியான தொலைபேசி எண்ணை உள்ளிடவும்.",
+        "te": "దయచేసి సరైన ఫోన్ నంబర్ ఇవ్వండి."
+      },
+      "choose_event": {
+        "en": "Please choose at least one event.",
+        "ta": "குறைந்தது ஒரு நிகழ்வைத் தேர்ந்தெடுக்கவும்.",
+        "te": "దయచేసి కనీసం ఒక వేడుకను ఎంచుకోండి."
+      }
+    }
+  },
+
+  "music": {
+    "_help": "url: an .mp3 file you upload to assets/ (e.g. assets/music.mp3) or an https:// link to an .mp3. \"\" hides the music button. Music only starts when a guest taps the button.",
+    "url": "",
+    "title": { "en": "Our song", "ta": "எங்கள் பாடல்", "te": "మా పాట" },
+    "loop": true
+  },
+
+  "ui": {
+    "_help": "Small labels used around the page.",
+    "language": { "en": "Language", "ta": "மொழி", "te": "భాష" },
+    "countdown_days": { "en": "Days", "ta": "நாட்கள்", "te": "రోజులు" },
+    "countdown_hours": { "en": "Hours", "ta": "மணி", "te": "గంటలు" },
+    "countdown_minutes": { "en": "Minutes", "ta": "நிமிடம்", "te": "నిమిషాలు" },
+    "countdown_seconds": { "en": "Seconds", "ta": "விநாடி", "te": "సెకన్లు" },
+    "venue": { "en": "Venue", "ta": "இடம்", "te": "వేదిక" },
+    "landmark": { "en": "Landmark", "ta": "அடையாளம்", "te": "గుర్తు" },
+    "dress_code": { "en": "Dress code", "ta": "உடை", "te": "దుస్తులు" },
+    "open_in_maps": { "en": "Open in Google Maps", "ta": "Google Maps-இல் திறக்க", "te": "Google Maps‌లో తెరవండి" },
+    "add_to_calendar": { "en": "Add to calendar", "ta": "நாட்காட்டியில் சேர்க்க", "te": "క్యాలెండర్‌కు జోడించండి" },
+    "google_calendar": { "en": "Google Calendar", "ta": "Google Calendar", "te": "Google Calendar" },
+    "add_all_to_calendar": {
+      "en": "Add all events to your calendar",
+      "ta": "அனைத்து நிகழ்வுகளையும் நாட்காட்டியில் சேர்க்க",
+      "te": "అన్ని వేడుకలను క్యాలెండర్‌కు జోడించండి"
+    },
+    "play_music": { "en": "Play music", "ta": "இசையை இயக்கு", "te": "సంగీతం ప్లే చేయండి" },
+    "pause_music": { "en": "Pause music", "ta": "இசையை நிறுத்து", "te": "సంగీతం ఆపండి" },
+    "footer": {
+      "en": "We can't wait to celebrate with you!",
+      "ta": "உங்களுடன் கொண்டாட ஆவலுடன் காத்திருக்கிறோம்!",
+      "te": "మీతో కలిసి వేడుక జరుపుకోవడానికి ఎదురుచూస్తున్నాం!"
+    },
+    "noscript": {
+      "en": "Please turn on JavaScript to send your RSVP.",
+      "ta": "உங்கள் பதிலை அனுப்ப JavaScript-ஐ இயக்கவும்.",
+      "te": "మీ స్పందన పంపడానికి JavaScript‌ను ఆన్ చేయండి."
+    }
+  }
+}

@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/siddartth/wedding-invite/schema/config.schema.json",
+  "title": "Wedding invite configuration",
+  "description": "Every text, date, link and on/off switch on the invite. Keys starting with _ are notes and are ignored.",
+  "type": "object",
+  "patternProperties": { "^_": true },
+  "additionalProperties": false,
+  "required": [
+    "site",
+    "features",
+    "theme",
+    "couple",
+    "hero",
+    "blessing",
+    "family",
+    "countdown",
+    "story",
+    "venues",
+    "events",
+    "audiences",
+    "rsvp",
+    "music",
+    "ui"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+
+    "site": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["default_language", "languages", "timezone", "title", "description", "og_image", "allow_search_engines"],
+      "properties": {
+        "default_language": { "$ref": "#/$defs/language" },
+        "languages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/language" },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "description": "a time zone name like Asia/Kolkata"
+        },
+        "title": { "$ref": "#/$defs/localized" },
+        "description": { "$ref": "#/$defs/localized" },
+        "og_image": { "$ref": "#/$defs/assetOrUrl" },
+        "url": {
+          "type": "string",
+          "pattern": "^(|https?://\\S+)$",
+          "description": "empty, or the full web address of the site starting with https://"
+        },
+        "allow_search_engines": { "type": "boolean" }
+      }
+    },
+
+    "features": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["blessing", "family", "countdown", "story", "events", "rsvp", "music", "language_switcher"],
+      "properties": {
+        "blessing": { "type": "boolean" },
+        "family": { "type": "boolean" },
+        "countdown": { "type": "boolean" },
+        "story": { "type": "boolean" },
+        "events": { "type": "boolean" },
+        "rsvp": { "type": "boolean" },
+        "music": { "type": "boolean" },
+        "language_switcher": { "type": "boolean" }
+      }
+    },
+
+    "theme": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["primary", "accent", "background", "surface", "text", "motif"],
+      "properties": {
+        "primary": { "$ref": "#/$defs/color" },
+        "accent": { "$ref": "#/$defs/color" },
+        "background": { "$ref": "#/$defs/color" },
+        "surface": { "$ref": "#/$defs/color" },
+        "text": { "$ref": "#/$defs/color" },
+        "motif": { "enum": ["kolam", "none"] }
+      }
+    },
+
+    "couple": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["order", "bride", "groom", "hashtag", "monogram", "illustration", "illustration_alt"],
+      "properties": {
+        "order": { "enum": ["bride_first", "groom_first"] },
+        "bride": { "$ref": "#/$defs/localized" },
+        "groom": { "$ref": "#/$defs/localized" },
+        "hashtag": { "type": "string", "maxLength": 60 },
+        "monogram": {
+          "type": "string",
+          "maxLength": 12,
+          "description": "a few letters like \"A & S\" (leave empty to use the first letters of the English names)"
+        },
+        "illustration": { "$ref": "#/$defs/assetOrUrl" },
+        "illustration_alt": { "$ref": "#/$defs/localizedOptional" }
+      }
+    },
+
+    "hero": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["eyebrow", "date_label", "location"],
+      "properties": {
+        "eyebrow": { "$ref": "#/$defs/localized" },
+        "date_label": { "$ref": "#/$defs/localizedOptional" },
+        "location": { "$ref": "#/$defs/localized" }
+      }
+    },
+
+    "blessing": { "$ref": "#/$defs/localized" },
+
+    "family": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["heading", "invitation", "bride_parents_line", "bride_extra_line", "groom_parents_line", "groom_extra_line", "closing"],
+      "properties": {
+        "heading": { "$ref": "#/$defs/localized" },
+        "invitation": { "$ref": "#/$defs/localized" },
+        "bride_parents_line": { "$ref": "#/$defs/localized" },
+        "bride_extra_line": { "$ref": "#/$defs/localizedOptional" },
+        "groom_parents_line": { "$ref": "#/$defs/localized" },
+        "groom_extra_line": { "$ref": "#/$defs/localizedOptional" },
+        "closing": { "$ref": "#/$defs/localized" }
+      }
+    },
+
+    "countdown": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["target_event", "heading", "after_message"],
+      "properties": {
+        "target_event": { "$ref": "#/$defs/id" },
+        "heading": { "$ref": "#/$defs/localized" },
+        "after_message": { "$ref": "#/$defs/localized" }
+      }
+    },
+
+    "story": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["heading", "intro", "chapters"],
+      "properties": {
+        "heading": { "$ref": "#/$defs/localized" },
+        "intro": { "$ref": "#/$defs/localizedOptional" },
+        "chapters": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/chapter" }
+        }
+      }
+    },
+
+    "venues": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "propertyNames": {
+        "pattern": "^(_.*|[a-z0-9][a-z0-9-]{0,39})$",
+        "description": "lowercase letters, numbers and dashes, like \"main-hall\""
+      },
+      "additionalProperties": { "$ref": "#/$defs/venue" }
+    },
+
+    "events": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["heading", "items"],
+      "properties": {
+        "heading": { "$ref": "#/$defs/localized" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/event" }
+        }
+      }
+    },
+
+    "audiences": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "propertyNames": {
+        "pattern": "^(_.*|[a-z0-9][a-z0-9-]{0,39})$",
+        "description": "lowercase letters, numbers and dashes, like \"family\""
+      },
+      "additionalProperties": { "type": "string" }
+    },
+
+    "rsvp": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["open", "deadline", "endpoint", "max_guests", "fields", "heading", "prompt", "respond_by", "labels", "messages"],
+      "properties": {
+        "open": { "type": "boolean" },
+        "deadline": {
+          "type": "string",
+          "anyOf": [{ "const": "" }, { "format": "date-time" }],
+          "description": "empty (no deadline) or a date and time like 2027-01-31T23:59:00+05:30"
+        },
+        "endpoint": {
+          "type": "string",
+          "pattern": "^(|https://\\S+)$",
+          "description": "empty, or the Apps Script web app address ending in /exec"
+        },
+        "max_guests": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "fields": {
+          "type": "object",
+          "patternProperties": { "^_": true },
+          "additionalProperties": false,
+          "required": ["guest_count", "events", "phone", "dietary", "message"],
+          "properties": {
+            "guest_count": { "$ref": "#/$defs/fieldMode" },
+            "events": { "$ref": "#/$defs/fieldMode" },
+            "phone": { "$ref": "#/$defs/fieldMode" },
+            "dietary": { "$ref": "#/$defs/fieldMode" },
+            "message": { "$ref": "#/$defs/fieldMode" }
+          }
+        },
+        "heading": { "$ref": "#/$defs/localized" },
+        "prompt": { "$ref": "#/$defs/localized" },
+        "respond_by": { "$ref": "#/$defs/localizedOptional" },
+        "labels": {
+          "type": "object",
+          "patternProperties": { "^_": true },
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "attending",
+            "attending_yes",
+            "attending_no",
+            "guest_count",
+            "events",
+            "phone",
+            "dietary",
+            "message",
+            "optional",
+            "submit",
+            "sending",
+            "send_another"
+          ],
+          "properties": {
+            "name": { "$ref": "#/$defs/localized" },
+            "attending": { "$ref": "#/$defs/localized" },
+            "attending_yes": { "$ref": "#/$defs/localized" },
+            "attending_no": { "$ref": "#/$defs/localized" },
+            "guest_count": { "$ref": "#/$defs/localized" },
+            "events": { "$ref": "#/$defs/localized" },
+            "phone": { "$ref": "#/$defs/localized" },
+            "dietary": { "$ref": "#/$defs/localized" },
+            "message": { "$ref": "#/$defs/localized" },
+            "optional": { "$ref": "#/$defs/localized" },
+            "submit": { "$ref": "#/$defs/localized" },
+            "sending": { "$ref": "#/$defs/localized" },
+            "send_another": { "$ref": "#/$defs/localized" }
+          }
+        },
+        "messages": {
+          "type": "object",
+          "patternProperties": { "^_": true },
+          "additionalProperties": false,
+          "required": ["success", "error", "busy", "closed", "unavailable", "required_field", "invalid_phone", "choose_event"],
+          "properties": {
+            "success": { "$ref": "#/$defs/localized" },
+            "error": { "$ref": "#/$defs/localized" },
+            "busy": { "$ref": "#/$defs/localized" },
+            "closed": { "$ref": "#/$defs/localized" },
+            "unavailable": { "$ref": "#/$defs/localized" },
+            "required_field": { "$ref": "#/$defs/localized" },
+            "invalid_phone": { "$ref": "#/$defs/localized" },
+            "choose_event": { "$ref": "#/$defs/localized" }
+          }
+        }
+      }
+    },
+
+    "music": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["url", "title", "loop"],
+      "properties": {
+        "url": { "$ref": "#/$defs/assetOrUrl" },
+        "title": { "$ref": "#/$defs/localizedOptional" },
+        "loop": { "type": "boolean" }
+      }
+    },
+
+    "ui": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "countdown_days",
+        "countdown_hours",
+        "countdown_minutes",
+        "countdown_seconds",
+        "venue",
+        "landmark",
+        "dress_code",
+        "open_in_maps",
+        "add_to_calendar",
+        "google_calendar",
+        "add_all_to_calendar",
+        "play_music",
+        "pause_music",
+        "footer",
+        "noscript"
+      ],
+      "properties": {
+        "language": { "$ref": "#/$defs/localized" },
+        "countdown_days": { "$ref": "#/$defs/localized" },
+        "countdown_hours": { "$ref": "#/$defs/localized" },
+        "countdown_minutes": { "$ref": "#/$defs/localized" },
+        "countdown_seconds": { "$ref": "#/$defs/localized" },
+        "venue": { "$ref": "#/$defs/localized" },
+        "landmark": { "$ref": "#/$defs/localized" },
+        "dress_code": { "$ref": "#/$defs/localized" },
+        "open_in_maps": { "$ref": "#/$defs/localized" },
+        "add_to_calendar": { "$ref": "#/$defs/localized" },
+        "google_calendar": { "$ref": "#/$defs/localized" },
+        "add_all_to_calendar": { "$ref": "#/$defs/localized" },
+        "play_music": { "$ref": "#/$defs/localized" },
+        "pause_music": { "$ref": "#/$defs/localized" },
+        "footer": { "$ref": "#/$defs/localized" },
+        "noscript": { "$ref": "#/$defs/localized" }
+      }
+    }
+  },
+
+  "$defs": {
+    "language": {
+      "enum": ["en", "ta", "te"]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+      "description": "lowercase letters, numbers and dashes only, like \"reception\""
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+      "description": "a colour code like #7b1e2b"
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "a date and time with the India offset, like 2027-02-13T09:30:00+05:30"
+    },
+    "assetOrUrl": {
+      "type": "string",
+      "pattern": "^(|https://\\S+|assets/(?!.*\\.\\.)[^\\s?#\\\\]+)$",
+      "description": "empty, a file in the assets folder like assets/photo.jpg, or a full https:// link"
+    },
+    "httpsUrlOrEmpty": {
+      "type": "string",
+      "pattern": "^(|https://\\S+)$",
+      "description": "empty, or a full link starting with https://"
+    },
+    "fieldMode": {
+      "enum": ["off", "optional", "required"]
+    },
+    "localized": {
+      "description": "text in each language, like { \"en\": \"...\", \"ta\": \"...\", \"te\": \"...\" }",
+      "type": ["string", "object"],
+      "if": { "type": "string" },
+      "then": { "pattern": "\\S", "description": "text that is not empty" },
+      "else": {
+        "patternProperties": { "^_": true },
+        "additionalProperties": false,
+        "required": ["en"],
+        "properties": {
+          "en": { "type": "string", "pattern": "\\S", "description": "English text that is not empty" },
+          "ta": { "type": "string" },
+          "te": { "type": "string" }
+        }
+      }
+    },
+    "localizedOptional": {
+      "description": "text in each language (may be empty), like { \"en\": \"...\", \"ta\": \"...\", \"te\": \"...\" }",
+      "type": ["string", "object"],
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "properties": {
+        "en": { "type": "string" },
+        "ta": { "type": "string" },
+        "te": { "type": "string" }
+      }
+    },
+    "chapter": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["id", "title", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "place": { "$ref": "#/$defs/localizedOptional" },
+        "date_label": { "$ref": "#/$defs/localizedOptional" },
+        "title": { "$ref": "#/$defs/localized" },
+        "text": { "$ref": "#/$defs/localized" },
+        "image": { "$ref": "#/$defs/assetOrUrl" },
+        "image_alt": { "$ref": "#/$defs/localizedOptional" }
+      }
+    },
+    "venue": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/localized" },
+        "address": { "$ref": "#/$defs/localizedOptional" },
+        "landmark": { "$ref": "#/$defs/localizedOptional" },
+        "map_url": { "$ref": "#/$defs/httpsUrlOrEmpty" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "patternProperties": { "^_": true },
+      "additionalProperties": false,
+      "required": ["id", "title", "start", "end", "venue"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "show": { "type": "boolean" },
+        "audiences": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true
+        },
+        "title": { "$ref": "#/$defs/localized" },
+        "description": { "$ref": "#/$defs/localizedOptional" },
+        "start": { "$ref": "#/$defs/dateTime" },
+        "end": { "$ref": "#/$defs/dateTime" },
+        "time_label": { "$ref": "#/$defs/localizedOptional" },
+        "venue": { "$ref": "#/$defs/id" },
+        "dress_code": { "$ref": "#/$defs/localizedOptional" }
+      }
+    }
+  }
+}

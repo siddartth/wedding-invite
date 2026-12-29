@@ -1,0 +1,28 @@
+{
+  "name": "wedding-invite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trilingual (English / Tamil / Telugu) wedding invite, configured entirely from config.json",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/preview.mjs",
+    "dev": "node scripts/build.mjs && node scripts/preview.mjs",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/noto-sans": "^6.0.1",
+    "@fontsource/noto-sans-tamil": "^6.0.0",
+    "@fontsource/noto-sans-telugu": "^6.0.0",
+    "@fontsource/noto-serif-tamil": "^6.0.0",
+    "@fontsource/noto-serif-telugu": "^6.0.0",
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
+    "jsonc-parser": "^3.3.1"
+  }
+}
