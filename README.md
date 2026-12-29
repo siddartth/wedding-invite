@@ -167,7 +167,7 @@ The card reads top to bottom as below, with both families laid out the same way 
 | *With love from* | `families_from` |
 | *Smt. B. Rajani & Sri B. V. Vijayabhaskar*, an *&*, then *Smt. Vimal Vasantha Prabhu & …* | `bride_parents`, `groom_parents` |
 | *With the blessings of* | `blessings_from` |
-| The bride's grandparents (empty for now), then *Late Sri Venkatachalam & …*, one line each | `bride_grandparents`, `groom_grandparents` |
+| The bride's grandparents (a `[placeholder]` until the names are in), then *Late Sri Venkatachalam & …*, one line each | `bride_grandparents`, `groom_grandparents` |
 | *With best compliments from* | `compliments_from` |
 | *Chandana & Abishek · Kunnal & Lakshmi* | `compliments_names`, `compliments_names_2` |
 | #hashtag | `couple.hashtag` |

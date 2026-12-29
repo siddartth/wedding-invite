@@ -94,7 +94,11 @@
       "ta": "பெரியோர்களின் நல்லாசியுடன்",
       "te": "పెద్దల ఆశీస్సులతో"
     },
-    "bride_grandparents": { "en": "", "ta": "", "te": "" },
+    "bride_grandparents": {
+      "en": "[Bride's paternal grandparents], [Bride's maternal grandparents]",
+      "ta": "[மணமகளின் தந்தைவழி தாத்தா பாட்டி], [மணமகளின் தாய்வழி தாத்தா பாட்டி]",
+      "te": "[వధువు తాతయ్య నాయనమ్మ], [వధువు తాతయ్య అమ్మమ్మ]"
+    },
     "groom_grandparents": {
       "en": "Late Sri Venkatachalam & Late Smt. Ramani, Sri Rajagopalan Sundaram & Smt. Mythili Rajagopalan",
       "ta": "அமரர் திரு. வெங்கடாசலம் & அமரர் திருமதி ரமணி, திரு. ராஜகோபாலன் சுந்தரம் & திருமதி மைதிலி ராஜகோபாலன்",
