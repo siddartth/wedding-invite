@@ -1,0 +1,197 @@
+/* Chapter 1 — Laguna Beach: dusk on Forest Ave. The string lights come on, the stars come out,
+   he points up and Orion is drawn; a shooting star crosses as the view pulls back to the whole painting.
+
+   Driven only by --p (0 → 1, set by the story framework). --p: 1 is the poster frame (the full painting).
+   Everything inside .lb-cam is positioned in % of the 1440 × 1800 painting; the SVG uses that pixel space.
+
+   Timeline
+     0    → .12  close on the two of them at dusk
+     .05  → .34  the string lights switch on, bulb by bulb
+     .05  → .46  twilight fades to night
+     .12  → .40  the view tilts up the sky          .22 → .50  stars come out
+     .40  → .58  zoom in on Orion                    .44 → .62  its stars brighten in turn
+     .62  → .83  Orion's lines are drawn
+     .84  → 1    pull back to the whole painting     .86 → .96  shooting star */
+
+.scene--laguna-beach {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  contain: paint;
+  background: #101a3c;
+}
+
+/* ------------------------------------------------------------- camera */
+
+.scene--laguna-beach .lb-cam {
+  /* view centre (--cx, --cy, as fractions of the painting) and zoom (--z), eased per phase */
+  --s1: clamp(0, (var(--p) - 0.12) / 0.28, 1);
+  --s2: clamp(0, (var(--p) - 0.4) / 0.18, 1);
+  --s3: clamp(0, (var(--p) - 0.84) / 0.16, 1);
+  --e1: calc(var(--s1) * var(--s1) * (3 - 2 * var(--s1)));
+  --e2: calc(var(--s2) * var(--s2) * (3 - 2 * var(--s2)));
+  --e3: calc(var(--s3) * var(--s3) * (3 - 2 * var(--s3)));
+  --z: calc(1.3 + 0.5 * var(--e2) - 0.8 * var(--e3));
+  --cx: calc(0.47 + 0.05 * var(--e2) - 0.02 * var(--e3));
+  --cy: calc(0.61 - 0.225 * var(--e1) - 0.1072 * var(--e2) + 0.2222 * var(--e3));
+
+  /* shooting star: quadratic path of the head, in painting px */
+  --mt: clamp(0, (var(--p) - 0.86) / 0.1, 1);
+  --mx: calc((1 - var(--mt)) * (1 - var(--mt)) * 760 + 2 * (1 - var(--mt)) * var(--mt) * 1029.5 + var(--mt) * var(--mt) * 1156);
+  --my: calc((1 - var(--mt)) * (1 - var(--mt)) * 96 + 2 * (1 - var(--mt)) * var(--mt) * 133 + var(--mt) * var(--mt) * 232);
+
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transform:
+    translate(calc((0.5 - var(--z) * var(--cx)) * 100%), calc((0.5 - var(--z) * var(--cy)) * 100%))
+    scale(var(--z));
+}
+
+.scene--laguna-beach .lb-cam > img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Twilight sky (painted only where the painting is sky) — gone once night falls. */
+.scene--laguna-beach .lb-dusk {
+  opacity: calc(1 - clamp(0, (var(--p) - 0.05) / 0.41, 1));
+}
+
+.scene--laguna-beach .lb-cam > .lb-stars {
+  height: 51.5556%;
+  opacity: clamp(0, (var(--p) - 0.22) / 0.28, 1);
+}
+
+/* The painted streak is revealed behind the moving head, then stays. */
+.scene--laguna-beach .lb-cam > .lb-shoot {
+  left: 52.2222%;
+  top: 4%;
+  width: 32.2222%;
+  height: 12.2222%;
+  clip-path: inset(0 calc(100% - (var(--mx) + 60 * var(--mt) - 752) / 4.64 * 1%) 0 0);
+  opacity: clamp(0, var(--mt) * 30, 1);
+}
+
+.scene--laguna-beach .lb-meteor {
+  position: absolute;
+  left: calc(var(--mx) / 14.4 * 1%);
+  top: calc(var(--my) / 18 * 1%);
+  width: 7%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(circle, #fff 0 7%, rgb(255 246 214 / 0.75) 16%, rgb(255 228 170 / 0.25) 36%, transparent 62%),
+    linear-gradient(to right, transparent 8%, rgb(255 255 255 / 0.8) 50%, transparent 92%) center / 100% 5% no-repeat,
+    linear-gradient(to bottom, transparent 8%, rgb(255 255 255 / 0.8) 50%, transparent 92%) center / 5% 100% no-repeat;
+  opacity: calc(clamp(0, var(--mt) * 25, 1) * (1 - clamp(0, (var(--mt) - 0.82) / 0.18, 1)));
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------- SVG overlays */
+
+.scene--laguna-beach .lb-fx {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* String lights: each bulb flickers on (unlit glass → warm glow with a brief flare). */
+.scene--laguna-beach .lb-bulbs > g {
+  --t: clamp(0, (var(--p) - var(--s)) / 0.025, 1);
+}
+
+.scene--laguna-beach .lb-unlit {
+  opacity: calc((1 - var(--t)) * 0.92);
+}
+
+.scene--laguna-beach .lb-glow {
+  opacity: calc(0.45 * var(--t) + 1.6 * var(--t) * (1 - var(--t)));
+}
+
+/* Orion's stars brighten in turn with a small "ping" past full size. */
+.scene--laguna-beach .lb-o-star {
+  --t: clamp(0, (var(--p) - var(--s)) / 0.05, 1);
+  opacity: calc(0.4 * var(--t) + 2.4 * var(--t) * (1 - var(--t)));
+  transform: scale(calc(0.4 + 0.6 * var(--t) + 1.6 * var(--t) * (1 - var(--t))));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Lines draw from star to star: dash = segment length, offset shrinks to 0. */
+.scene--laguna-beach .lb-o-line {
+  --t: clamp(0, (var(--p) - var(--s)) / var(--d), 1);
+  stroke-dasharray: calc(var(--len) * 1px) calc(var(--len) * 1px + 24px);
+  stroke-dashoffset: calc(var(--len) * (1 - var(--t)) * 1px);
+  opacity: clamp(0, var(--t) * 12, 0.85);
+}
+
+/* ------------------------------------------------------ idle twinkle */
+
+.scene--laguna-beach .lb-twinkles {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, (var(--p) - 0.3) / 0.2, 1);
+  pointer-events: none;
+}
+
+.scene--laguna-beach .lb-twinkles > i {
+  position: absolute;
+  width: 2.4%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    radial-gradient(circle, #fff 0 8%, rgb(214 228 255 / 0.45) 22%, transparent 56%),
+    linear-gradient(to right, transparent 6%, rgb(255 255 255 / 0.75) 50%, transparent 94%) center / 100% 6% no-repeat,
+    linear-gradient(to bottom, transparent 6%, rgb(255 255 255 / 0.75) 50%, transparent 94%) center / 6% 100% no-repeat;
+  opacity: 0.6;
+  animation: laguna-beach-twinkle var(--tw) ease-in-out var(--tw-delay) infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes laguna-beach-twinkle {
+  from { opacity: 0.1; transform: scale(0.55); }
+  to { opacity: 0.95; transform: scale(1.05) rotate(10deg); }
+}
+
+/* -------------------------------------------------------------- grade */
+
+/* Golden-hour warmth on the street at dusk. */
+.scene--laguna-beach .lb-warm {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(255 176 120 / 0.24), rgb(255 168 120 / 0.1) 40%, rgb(255 168 120 / 0) 62%);
+  mix-blend-mode: screen;
+  opacity: calc(1 - clamp(0, (var(--p) - 0.05) / 0.41, 1));
+  pointer-events: none;
+}
+
+.scene--laguna-beach .lb-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(125% 90% at 50% 45%, transparent 62%, rgb(8 10 30 / 0.34));
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--laguna-beach {
+    --p: 1 !important;
+  }
+
+  .scene--laguna-beach *,
+  .scene--laguna-beach *::before,
+  .scene--laguna-beach *::after {
+    animation: none !important;
+  }
+}

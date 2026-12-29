@@ -25,6 +25,12 @@ const pOfStyle = (style) => {
   const m = /(?:^|;)\s*--p\s*:\s*([^;]*)/.exec(style ?? '');
   return m ? posterOf(m[1]) : NaN;
 };
+const TRACK_MIN = 1.5;
+const TRACK_MAX = 4;
+const trackOf = (value) => {
+  const n = /^\s*(?:\d+\.?\d*|\.\d+)\s*$/.test(value) ? Number(value) : NaN;
+  return n >= TRACK_MIN && n <= TRACK_MAX ? n : NaN;
+};
 
 /** URLs that point into the site's assets folder, from tag attributes, srcset and inline-style url()s. */
 function assetUrlsInTag(attrs) {
@@ -142,7 +148,8 @@ export function checkSceneCss(source, id) {
 
 /**
  * Checks a scene.html against the scene contract.
- * @returns {{ problems: string[], poster: number, ids: string[], urls: string[], styles: string[] }}
+ * @returns {{ problems: string[], poster: number, track: number | null, ids: string[], urls: string[], styles: string[] }}
+ *   track is the scroll track's height in screens from data-track, or null when the scene doesn't set it.
  */
 export function checkSceneHtml(source, id) {
   const text = stripHtmlComments(source);
@@ -200,6 +207,7 @@ export function checkSceneHtml(source, id) {
   else if (roots > 1) problems.push(`it has ${roots} top-level elements. Wrap everything in one ${rootExample}…</div>.`);
 
   let poster = NaN;
+  let track = null;
   if (root) {
     const classes = (root.attrs.class ?? '').split(/\s+/);
     if (root.name !== 'div' || !classes.includes('scene') || !classes.includes(`scene--${id}`)) {
@@ -211,8 +219,14 @@ export function checkSceneHtml(source, id) {
     } else if (pOfStyle(root.attrs.style) !== poster) {
       problems.push(`style must set --p to the poster value: style="--p:${root.attrs['data-poster'].trim()}".`);
     }
+    if ('data-track' in root.attrs) {
+      track = trackOf(root.attrs['data-track']);
+      if (Number.isNaN(track)) {
+        problems.push(`data-track must be a number of screens from ${TRACK_MIN} to ${TRACK_MAX}, like data-track="2.5", or left out for 2 (found ${JSON.stringify(root.attrs['data-track'])}).`);
+      }
+    }
   }
-  return { problems, poster, ids, urls, styles };
+  return { problems, poster, track, ids, urls, styles };
 }
 
 /** Problems with asset links: a leading slash breaks on GitHub Pages; assets/… files must exist. */
@@ -240,7 +254,7 @@ function checkUrls(urls, rootDir) {
  * @param {string} opts.rootDir Site folder holding assets/.
  * @param {string[]} opts.ids Chapter ids to look for.
  * @param {string} [opts.pageCss] The site's own CSS, to catch @keyframes names a scene would override.
- * @returns {{ scenes: Record<string, { html: string, css: string, poster: number }>, errors: string[] }}
+ * @returns {{ scenes: Record<string, { html: string, css: string, poster: number, track: number | null }>, errors: string[] }}
  */
 export function loadScenes({ scenesDir, rootDir, ids, pageCss = '' }) {
   const scenes = {};
@@ -272,7 +286,7 @@ export function loadScenes({ scenesDir, rootDir, ids, pageCss = '' }) {
       else keyframeOwners.set(name, label(cssFile));
     }
 
-    scenes[id] = { html: htmlText.trim(), css: cssText.trim(), poster: markup.poster, ids: [...new Set(markup.ids)] };
+    scenes[id] = { html: htmlText.trim(), css: cssText.trim(), poster: markup.poster, track: markup.track, ids: [...new Set(markup.ids)] };
   }
   return { scenes, errors };
 }

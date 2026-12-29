@@ -337,7 +337,7 @@ The RSVP form posts JSON with `Content-Type: text/plain`, because Apps Script ca
 
 ### Story scenes
 
-Each story chapter can have a small animation that plays as the guest scrolls. A chapter with a scene is a scroll track 2 screens high. Its title and picture frame scroll up like the rest of the page until they are centred below the language pill, stay pinned there while the guest scrolls about one more screen, then scroll away. `app.js` sets `--p` on the scene from **0**, as the frame pins, to **1**, just as it scrolls away; it holds 0 before and 1 after. The scene uses `--p` in its CSS, e.g. `transform: translateX(calc(var(--p) * -60%))`. A chapter without a scene shows its still `image` in the same frame.
+Each story chapter can have a small animation that plays as the guest scrolls. A chapter with a scene is a scroll track 2 screens high (or its `data-track`, below). Its title and picture frame scroll up like the rest of the page until they are centred below the language pill, stay pinned there while the guest scrolls about one screen less than the track, then scroll away. `app.js` sets `--p` on the scene from **0**, as the frame pins, to **1**, just as it scrolls away; it holds 0 before and 1 after. The scene uses `--p` in its CSS, e.g. `transform: translateX(calc(var(--p) * -60%))`. A chapter without a scene shows its still `image` in the same frame.
 
 A scene is two files plus its pictures, matched to a chapter by its `id`:
 
@@ -346,5 +346,6 @@ A scene is two files plus its pictures, matched to a chapter by its `id`:
 - **`assets/story/<id>/`:** the pictures. WebP or PNG with transparency for layers; keep the total small, because guests open the invite on phones.
 - **The frame** is 4:5 (width:height) and clips anything outside it. The scene fills it at 100% × 100%. It is about 250 CSS pixels wide on the smallest phones, 320–345 on most phones and up to 560 on large screens, and smaller still on short screens (about 180 on a phone held sideways), so size and position layers in `%`, not pixels.
 - **The poster value P** (0–1) is the moment shown when the animation can't play: without JavaScript, and for guests who have reduced motion switched on. Pick a moment that tells the chapter's story on its own.
+- **`data-track`** (optional, on the same top-level element) gives a scene with more to show a longer scroll: the track's height in screens, from 1.5 to 4, like `data-track="2.5"`. Leave it out for 2.
 
 The build stops with a message naming the file when a scene breaks these rules, when a picture it links to is missing, or when an element `id` or `@keyframes` name is also used elsewhere on the page or in another scene. Prefix ids and keyframe names with the scene id, like `laguna-beach-stars`. A folder in `src/story/` whose name matches no chapter id is reported but left out.

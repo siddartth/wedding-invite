@@ -119,6 +119,11 @@ test('a chapter without alt text hides its picture from screen readers; one with
   assert.match(page, /<h3 class="story-title">The auto journey<\/h3>\s*<\/div>/);
 });
 
+test('a scene can make its scroll track longer with data-track', () => {
+  const page = buildSite(undefined, '', sceneFiles(lagunaScene('', 'data-poster="1" style="--p:1" data-track="2.5"'))).read('index.html');
+  assert.match(page, /<li class="story-chapter story-chapter--scene" id="story-laguna-beach" data-story-track style="--track:2\.5">/);
+});
+
 test('scenes and their CSS are left out when the story section is switched off', () => {
   const site = buildSite((c) => (c.features.story = false), '', sceneFiles(lagunaScene(), '.scene--laguna-beach { color: red; }'));
   assert.ok(!site.read('index.html').includes('scene--laguna-beach'));
@@ -140,6 +145,10 @@ test('a scene that breaks the contract stops the build with a message naming the
     ['an unscoped selector in a media query', lagunaScene(), '@media (min-width: 600px) { body { margin: 0; } }', /scene\.css: the selector "body" must include/],
     ['a keyframes name the site already uses', lagunaScene(), '@keyframes bar { to { opacity: 1; } }', /scene\.css: @keyframes bar is also defined in src\/styles\/main\.css/],
     ['a missing CSS picture', lagunaScene(), '.scene--laguna-beach { background: url("assets/nope.png"); }', /scene\.css: the file "assets\/nope\.png" does not exist/],
+    ['a track that is too long', lagunaScene('', 'data-poster="1" style="--p:1" data-track="5"'), '', /scene\.html: data-track must be a number of screens from 1\.5 to 4, like data-track="2\.5", or left out for 2 \(found "5"\)/],
+    ['a track that is too short', lagunaScene('', 'data-poster="1" style="--p:1" data-track="1"'), '', /scene\.html: data-track must be a number of screens from 1\.5 to 4/],
+    ['a track that is not a number', lagunaScene('', 'data-poster="1" style="--p:1" data-track="250vh"'), '', /scene\.html: data-track must be a number of screens .*\(found "250vh"\)/],
+    ['an empty track', lagunaScene('', 'data-poster="1" style="--p:1" data-track'), '', /scene\.html: data-track must be a number of screens .*\(found ""\)/],
   ];
   for (const [name, html, css, message] of cases) {
     assert.throws(() => buildSite(undefined, '', sceneFiles(html, css)), message, name);
