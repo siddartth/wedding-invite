@@ -1,20 +1,27 @@
 <div class="scene scene--auto-journey" data-poster="0.5" style="--p:0.5">
   <div class="aj-cam">
-    <img class="aj-plate" src="assets/story/auto-journey/plate.webp" width="1280" height="1600" alt="" loading="lazy" decoding="async">
+    <img class="aj-plate" src="assets/story/auto-journey/plate.webp" width="1200" height="1586" alt="" loading="lazy" decoding="async">
     <div class="aj-auto">
       <div class="aj-shadow"></div>
       <svg class="aj-puffs" viewBox="0 0 200 100" aria-hidden="true" focusable="false">
-        <circle class="aj-puff" cx="176" cy="72" r="13"></circle>
-        <circle class="aj-puff aj-puff--2" cx="176" cy="72" r="11"></circle>
-        <circle class="aj-puff aj-puff--3" cx="176" cy="72" r="12"></circle>
+        <defs>
+          <radialGradient id="auto-journey-smoke">
+            <stop offset="0" stop-color="#f6eedf" stop-opacity="0.95"></stop>
+            <stop offset="0.55" stop-color="#e9dcc6" stop-opacity="0.6"></stop>
+            <stop offset="1" stop-color="#e2d3bb" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+        <circle class="aj-puff" cx="20" cy="70" r="13"></circle>
+        <circle class="aj-puff aj-puff--2" cx="20" cy="70" r="11"></circle>
+        <circle class="aj-puff aj-puff--3" cx="20" cy="70" r="12"></circle>
       </svg>
       <div class="aj-body">
         <div class="aj-shake">
-          <img class="aj-auto-img" src="assets/story/auto-journey/auto.webp" width="1000" height="700" alt="" loading="lazy" decoding="async">
+          <img class="aj-auto-img" src="assets/story/auto-journey/auto.webp" width="996" height="933" alt="" loading="lazy" decoding="async">
+          <div class="aj-hub aj-hub--front"><div class="aj-hub-spin"><img src="assets/story/auto-journey/auto.webp" width="996" height="933" alt="" loading="lazy" decoding="async"></div></div>
+          <div class="aj-hub aj-hub--rear"><div class="aj-hub-spin"><img src="assets/story/auto-journey/auto.webp" width="996" height="933" alt="" loading="lazy" decoding="async"></div></div>
         </div>
       </div>
-      <div class="aj-wheel aj-wheel--rear"><img src="assets/story/auto-journey/auto.webp" width="1000" height="700" alt="" loading="lazy" decoding="async"></div>
-      <div class="aj-wheel aj-wheel--front"><img src="assets/story/auto-journey/auto.webp" width="1000" height="700" alt="" loading="lazy" decoding="async"></div>
     </div>
   </div>
 </div>

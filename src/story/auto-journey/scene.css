@@ -1,25 +1,25 @@
-/* Chapter "auto-journey": a Chennai auto-rickshaw crosses the street.
-   Driven only by --p (0 → 1) on the root; --p: 0.5 is the poster frame,
-   where the auto sits exactly where it is painted on the plate. */
+/* Chapter "auto-journey": the couple's Chennai auto comes round the bend
+   and rolls out towards the viewer. Driven only by --p (0 → 1) on the root;
+   --p: 0.5 is the poster frame, where the auto sits exactly where it is
+   painted. Path maths use painting px (stage 1565×2068, auto box 1245×1166
+   at 179,828; anchor = wheel-contact point 802,1881). */
 .scene--auto-journey {
-  /* Auto box at p = 0.5, in % of the frame (= plate, both 4:5). */
-  --aj-x: 19%;
-  --aj-y: 49.5%;
-  --aj-w: 62%;
-  /* auto.webp intrinsic size, and its painted wheels (image px). */
-  --aj-iw: 1000;
-  --aj-ih: 700;
-  /* Start/end offset from the painted spot, in auto widths. */
-  --aj-span: 140%;
-  /* Wheel turns over the whole crossing ≈ 2·span·iw / (2π·r). */
-  --aj-turns: 5.7;
-
   --aj-p: clamp(0, var(--p, 0.5), 1);
-  /* Empty street for the first/last 6% of the chapter. */
+  /* Empty road for the first/last 6% of the chapter. */
   --aj-q: clamp(0, (var(--aj-p) - 0.06) / 0.88, 1);
   --aj-d: calc(var(--aj-q) - 0.5);
   /* Eased progress: quick entry/exit, lingers mid-frame. e(0)=0, e(.5)=.5, e(1)=1. */
   --aj-e: calc(0.5 + 0.45 * var(--aj-d) + 2.2 * var(--aj-d) * var(--aj-d) * var(--aj-d));
+  /* Two quadratic Béziers joined smoothly at the painted spot:
+     in from the right of the bend (1900,1260), out past the bottom-left (-1100,2600). */
+  --aj-t1: clamp(0, 2 * var(--aj-e), 1);
+  --aj-t2: clamp(0, 2 * var(--aj-e) - 1, 1);
+  --aj-dx: calc(1098 - 610 * var(--aj-t1) - 488 * var(--aj-t1) * var(--aj-t1) - 1586 * var(--aj-t2) - 316 * var(--aj-t2) * var(--aj-t2));
+  --aj-dy: calc(-621 + 388 * var(--aj-t1) + 233 * var(--aj-t1) * var(--aj-t1) + 854 * var(--aj-t2) - 135 * var(--aj-t2) * var(--aj-t2));
+  /* Ground-plane perspective: size ∝ distance below the horizon (y ≈ 800). */
+  --aj-s: calc(1 + var(--aj-dy) / 1081);
+  /* Wheels roll anticlockwise as the auto heads left; 0 in the poster. */
+  --aj-spin: calc((var(--aj-e) - 0.5) * -4.5turn);
 
   width: 100%;
   height: 100%;
@@ -27,12 +27,14 @@
   background: #fbf5e8;
 }
 
-/* Gentle camera follow: pans with the auto and eases in a touch. */
+/* The painting is a little taller than the 4:5 frame: the camera tilts
+   down it and eases in as the auto approaches. */
 .scene--auto-journey .aj-cam {
   position: relative;
   width: 100%;
-  height: 100%;
-  transform: translateX(calc((0.5 - var(--aj-p)) * 4%)) scale(calc(1.04 + 0.04 * var(--aj-p)));
+  aspect-ratio: 1565 / 2068;
+  transform-origin: 50% 75%;
+  transform: translateY(calc(var(--aj-p) * -5.4%)) scale(calc(1 + 0.05 * var(--aj-p)));
   will-change: transform;
 }
 
@@ -48,22 +50,26 @@
 
 .scene--auto-journey .aj-auto {
   position: absolute;
-  left: var(--aj-x);
-  top: var(--aj-y);
-  width: var(--aj-w);
-  aspect-ratio: var(--aj-iw) / var(--aj-ih);
-  transform: translateX(calc((var(--aj-e) - 0.5) * 2 * var(--aj-span)));
+  left: 11.438%;
+  top: 40.039%;
+  width: 79.553%;
+  aspect-ratio: 996 / 933;
+  transform-origin: 50.04% 90.31%;
+  transform:
+    translate(calc(var(--aj-dx) / 1245 * 100%), calc(var(--aj-dy) / 1166 * 100%))
+    scale(var(--aj-s));
   will-change: transform;
 }
 
 .scene--auto-journey .aj-shadow {
   position: absolute;
-  left: 9%;
-  right: 3%;
-  top: 92%;
-  height: 9%;
+  left: 7.5%;
+  top: 85.9%;
+  width: 85%;
+  height: 9.4%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(48 30 18 / 0.4), rgb(48 30 18 / 0));
+  background: radial-gradient(closest-side, rgb(40 32 30 / 0.45), rgb(40 32 30 / 0.18) 60%, rgb(40 32 30 / 0));
+  transform: rotate(-13deg);
 }
 
 .scene--auto-journey .aj-body,
@@ -78,71 +84,76 @@
   left: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   max-width: none;
 }
 
-/* Spinning wheels: a circular window onto the painted wheel, rotated. */
-.scene--auto-journey .aj-wheel {
+/* Spinning hubcaps: an elliptical window onto the painted hub. The wheel
+   face is foreshortened, so rotate in circle space: scaleY(k) rotate scaleY(1/k). */
+.scene--auto-journey .aj-hub {
   position: absolute;
-  left: calc((var(--cx) - var(--r)) / var(--aj-iw) * 100%);
-  top: calc((var(--cy) - var(--r)) / var(--aj-ih) * 100%);
-  width: calc(2 * var(--r) / var(--aj-iw) * 100%);
-  aspect-ratio: 1;
+  left: calc((var(--cx) - var(--a)) / 1245 * 100%);
+  top: calc((var(--cy) - var(--b)) / 1166 * 100%);
+  width: calc(2 * var(--a) / 1245 * 100%);
+  height: calc(2 * var(--b) / 1166 * 100%);
+}
+
+.scene--auto-journey .aj-hub--front {
+  --cx: 171;
+  --cy: 1021;
+  --a: 51;
+  --b: 76;
+}
+
+.scene--auto-journey .aj-hub--rear {
+  --cx: 1139;
+  --cy: 845;
+  --a: 30;
+  --b: 59;
+}
+
+.scene--auto-journey .aj-hub-spin {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   overflow: hidden;
-  transform: rotate(calc((var(--aj-e) - 0.5) * var(--aj-turns) * 1turn));
-  will-change: transform;
+  transform: scaleY(calc(var(--b) / var(--a))) rotate(var(--aj-spin)) scaleY(calc(var(--a) / var(--b)));
 }
 
-.scene--auto-journey .aj-wheel--rear {
-  --cx: 290;
-  --cy: 610;
-  --r: 81;
-}
-
-.scene--auto-journey .aj-wheel--front {
-  --cx: 835;
-  --cy: 610;
-  --r: 81;
-}
-
-.scene--auto-journey .aj-wheel img {
+.scene--auto-journey .aj-hub-spin img {
   position: absolute;
   display: block;
-  width: calc(var(--aj-iw) / (2 * var(--r)) * 100%);
+  left: calc((var(--a) - var(--cx)) / (2 * var(--a)) * 100%);
+  top: calc((var(--b) - var(--cy)) / (2 * var(--b)) * 100%);
+  width: calc(1245 / (2 * var(--a)) * 100%);
   height: auto;
   max-width: none;
-  left: calc((var(--r) - var(--cx)) / (2 * var(--r)) * 100%);
-  top: calc((var(--r) - var(--cy)) / (2 * var(--r)) * 100%);
 }
 
-/* Road bumps: tied to distance travelled, so they calm down mid-frame. */
+/* Road bumps: tied to distance travelled, so they settle mid-frame. */
 @supports (width: calc(sin(1rad) * 1px)) {
   .scene--auto-journey .aj-body {
     --aj-b: calc((var(--aj-e) - 0.5) * 1rad);
-    transform-origin: 30% 88%;
+    transform-origin: 50.04% 90.31%;
     transform:
-      translateY(calc((sin(var(--aj-b) * 70) * 0.4 + sin(var(--aj-b) * 23) * 0.2) * -1%))
-      rotate(calc(sin(var(--aj-b) * 41) * 0.45deg));
+      translateY(calc((sin(var(--aj-b) * 70) * 0.5 + sin(var(--aj-b) * 23) * 0.25) * -1%))
+      rotate(calc(sin(var(--aj-b) * 41) * 0.5deg));
   }
 }
 
-/* Exhaust puffs at the rear; idle-only, hidden in the static poster. */
+/* Exhaust puffs behind the rear wheel; idle-only, hidden in the static poster. */
 .scene--auto-journey .aj-puffs {
   position: absolute;
-  left: -15%;
-  top: 66%;
-  width: 26%;
+  left: 92.9%;
+  top: 72.4%;
+  width: 20%;
   height: auto;
   overflow: visible;
   pointer-events: none;
 }
 
 .scene--auto-journey .aj-puff {
-  fill: #efe4cf;
-  stroke: rgb(70 50 35 / 0.35);
-  stroke-width: 2;
+  fill: url(#auto-journey-smoke);
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
@@ -168,11 +179,11 @@
 
 @keyframes auto-journey-idle {
   from { transform: translateY(0); }
-  to { transform: translateY(-0.35%); }
+  to { transform: translateY(-0.3%); }
 }
 
 @keyframes auto-journey-puff {
   0% { opacity: 0; transform: translate(0, 0) scale(0.35); }
-  15% { opacity: 0.7; }
-  100% { opacity: 0; transform: translate(-70px, -20px) scale(1.7); }
+  15% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(70px, -24px) scale(1.7); }
 }
