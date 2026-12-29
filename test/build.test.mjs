@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -8,10 +8,15 @@ import { formatLongDate } from '../src/lib/i18n.mjs';
 import { escapeText, foldLine } from '../src/lib/ics.mjs';
 import { makeSite } from './helpers.mjs';
 
-function buildSite(mutate, siteUrl = '') {
+/** Builds a temp site. `files` adds files by path, e.g. { 'scenes/laguna-beach/scene.html': '…' }. */
+function buildSite(mutate, siteUrl = '', files = {}) {
   const site = makeSite(mutate);
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(site.rootDir, file)), { recursive: true });
+    writeFileSync(path.join(site.rootDir, file), content);
+  }
   const outDir = path.join(site.rootDir, 'dist');
-  build({ rootDir: site.rootDir, outDir, siteUrl, quiet: true });
+  build({ rootDir: site.rootDir, scenesDir: site.scenesDir, outDir, siteUrl, quiet: true });
   const read = (file) => readFileSync(path.join(outDir, file), 'utf8');
   return { ...site, outDir, read };
 }
@@ -69,6 +74,90 @@ test('hidden events and switched-off sections are left out entirely', () => {
 });
 
 const allLangs = (en) => ({ en, ta: en, te: en });
+
+const lagunaScene = (inner = '', root = 'data-poster="0.5" style="--p:0.5"') =>
+  `<div class="scene scene--laguna-beach" ${root}>${inner}</div>`;
+const sceneFiles = (html, css = '', extra = {}) => ({
+  'scenes/laguna-beach/scene.html': html,
+  'scenes/laguna-beach/scene.css': css,
+  'assets/story/laguna-beach/sky.png': 'stand-in',
+  ...extra,
+});
+
+test('a chapter with a scene gets a scroll track and the inlined scene; the others keep their still picture', () => {
+  const site = buildSite(
+    undefined,
+    '',
+    sceneFiles(
+      lagunaScene('<img class="sky" src="assets/story/laguna-beach/sky.png" alt=""><svg viewBox="0 0 4 5"><circle cx="2" cy="2" r="1"/></svg>'),
+      '.scene--laguna-beach .sky { transform: translateY(calc(var(--p) * -10%)); background: url(assets/story/laguna-beach/sky.png); }',
+    ),
+  );
+  const en = site.read('index.html');
+  assert.match(en, /<script>document\.documentElement\.classList\.add\('js'\)<\/script>/);
+  assert.match(
+    en,
+    /<li class="story-chapter story-chapter--scene" id="story-laguna-beach" data-story-track>\s*<div class="story-stage">\s*<h3 class="story-title">Where it all began<\/h3>\s*<div class="story-frame" role="img" aria-label="Sunset over the waves at Laguna Beach"><div class="scene scene--laguna-beach" data-poster="0.5" style="--p:0.5">/,
+  );
+  assert.ok(en.includes('<img class="sky" src="./assets/story/laguna-beach/sky.png" alt="" loading="lazy" decoding="async">'));
+  assert.match(en, /<li class="story-chapter" id="story-auto-journey">[\s\S]*?<div class="story-frame" role="img" aria-label="An auto-rickshaw on the road"><img class="story-still" src="\.\/assets\/story\/auto-journey\.svg" alt=""/);
+
+  const ta = site.read('ta/index.html');
+  assert.ok(ta.includes('src="../assets/story/laguna-beach/sky.png"'));
+  assert.ok(ta.includes(`aria-label="${site.config.story.chapters[0].image_alt.ta}"`));
+
+  const css = site.read('assets/main.css');
+  assert.match(css, /\/\* ---- scene: laguna-beach .*\n\.scene--laguna-beach \.sky \{[^}]*url\(story\/laguna-beach\/sky\.png\)/);
+});
+
+test('a chapter without alt text hides its picture from screen readers; one without a picture shows just its title', () => {
+  const page = buildSite((c) => {
+    c.story.chapters[0].image_alt = allLangs('');
+    c.story.chapters[1].image = '';
+  }).read('index.html');
+  assert.match(page, /<div class="story-frame" aria-hidden="true"><img class="story-still" src="\.\/assets\/story\/laguna-beach\.svg" alt=""/);
+  assert.match(page, /<h3 class="story-title">The auto journey<\/h3>\s*<\/div>/);
+});
+
+test('scenes and their CSS are left out when the story section is switched off', () => {
+  const site = buildSite((c) => (c.features.story = false), '', sceneFiles(lagunaScene(), '.scene--laguna-beach { color: red; }'));
+  assert.ok(!site.read('index.html').includes('scene--laguna-beach'));
+  assert.ok(!site.read('assets/main.css').includes('scene--laguna-beach'));
+});
+
+test('a scene that breaks the contract stops the build with a message naming the file', () => {
+  const cases = [
+    ['a script', lagunaScene('<script>alert(1)</script>'), '', /scene\.html: <script> is not allowed/],
+    ['an inline event handler', lagunaScene('<img src="assets/story/laguna-beach/sky.png" alt="" onload="x()">'), '', /scene\.html: the onload="…" attribute is not allowed/],
+    ['two top-level elements', lagunaScene() + '<p>hi</p>', '', /scene\.html: it has 2 top-level elements/],
+    ['the wrong root class', '<div class="scene" data-poster="0" style="--p:0"></div>', '', /scene\.html: the top-level element must be <div class="scene scene--laguna-beach"/],
+    ['a poster outside 0–1', lagunaScene('', 'data-poster="2" style="--p:2"'), '', /scene\.html: data-poster must be a number from 0 to 1/],
+    ['--p not matching the poster', lagunaScene('', 'data-poster="0.3" style="--p:0"'), '', /scene\.html: style must set --p to the poster value: style="--p:0\.3"/],
+    ['a missing picture', lagunaScene('<img src="assets/story/laguna-beach/missing.png" alt="">'), '', /scene\.html: the file "assets\/story\/laguna-beach\/missing\.png" does not exist/],
+    ['a link with a leading slash', lagunaScene('<img src="/assets/story/laguna-beach/sky.png" alt="">'), '', /scene\.html: "\/assets\/story\/laguna-beach\/sky\.png" starts with "\/"/],
+    ['an id used elsewhere on the page', lagunaScene('<svg><g id="main"></g></svg>'), '', /scene\.html: id="main" is already used on the page/],
+    ['an unscoped selector', lagunaScene(), '.scene--laguna-beach img, img { opacity: 0; }', /scene\.css: the selector "img" must include \.scene--laguna-beach/],
+    ['an unscoped selector in a media query', lagunaScene(), '@media (min-width: 600px) { body { margin: 0; } }', /scene\.css: the selector "body" must include/],
+    ['a keyframes name the site already uses', lagunaScene(), '@keyframes bar { to { opacity: 1; } }', /scene\.css: @keyframes bar is also defined in src\/styles\/main\.css/],
+    ['a missing CSS picture', lagunaScene(), '.scene--laguna-beach { background: url("assets/nope.png"); }', /scene\.css: the file "assets\/nope\.png" does not exist/],
+  ];
+  for (const [name, html, css, message] of cases) {
+    assert.throws(() => buildSite(undefined, '', sceneFiles(html, css)), message, name);
+  }
+});
+
+test('two scenes cannot share an element id or a @keyframes name', () => {
+  const autoScene = (inner) => `<div class="scene scene--auto-journey" data-poster="0" style="--p:0">${inner}</div>`;
+  const files = sceneFiles(lagunaScene('<svg><linearGradient id="sky"></linearGradient></svg>'), '@keyframes twinkle { to { opacity: 1; } }', {
+    'scenes/auto-journey/scene.html': autoScene('<svg><linearGradient id="sky"></linearGradient></svg>'),
+    'scenes/auto-journey/scene.css': '@keyframes twinkle { to { opacity: 0; } }',
+  });
+  assert.throws(() => buildSite(undefined, '', files), (err) => {
+    assert.match(err.message, /auto-journey\/scene\.html: id="sky" is also used in .*laguna-beach\/scene\.html/);
+    assert.match(err.message, /auto-journey\/scene\.css: @keyframes twinkle is also defined in .*laguna-beach\/scene\.css/);
+    return true;
+  });
+});
 
 test('the invite card shows the hosts, name titles and the line under the names', () => {
   const page = buildSite((c) => {
@@ -216,7 +305,7 @@ test('a broken config stops the build instead of publishing blank text', () => {
     c.couple.bride.en = '';
   });
   assert.throws(
-    () => build({ rootDir: site.rootDir, outDir: path.join(tmpdir(), 'never-written'), quiet: true }),
+    () => build({ rootDir: site.rootDir, scenesDir: site.scenesDir, outDir: path.join(tmpdir(), 'never-written'), quiet: true }),
     /config\.json has problems[\s\S]*English text cannot be empty/,
   );
 });

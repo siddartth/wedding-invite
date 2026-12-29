@@ -924,80 +924,106 @@ body:lang(te) .countdown-label {
 }
 
 /* ------------------------------------------------------------------ story */
+/* Each chapter is its title and a 4:5 picture frame. A chapter with an animated scene
+   (src/story/<id>/) is a tall scroll track: its title and frame stay pinned mid-screen while app.js
+   turns the stage's progress through the track into --p (0 → 1) on the scene. Without JavaScript,
+   or with reduced motion, the track collapses and the scene shows its poster frame. */
 
-.story-intro {
-  max-width: 32rem;
-  margin: 0 auto 1.5rem;
-}
-
-.timeline {
+.story-chapters {
   list-style: none;
-  margin: 1.5rem 0 0;
+  margin: 0;
   padding: 0;
-  display: grid;
-  gap: 1.75rem;
-  text-align: left;
 }
 
-.chapter {
-  background: var(--surface);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: 0 6px 20px rgba(59, 36, 24, 0.07);
+.story-chapter + .story-chapter {
+  margin-top: 2.5rem;
 }
 
-.chapter-image {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  background: rgba(0, 0, 0, 0.04);
-}
-
-.chapter-body {
-  padding: 1.25rem 1.25rem 0.5rem;
-}
-
-.chapter-meta {
+.story-stage {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  font-size: 0.9rem;
-  color: var(--primary);
-  margin-bottom: 0.4rem;
+  gap: 0.9rem;
 }
 
-.chapter-number {
-  font-family: var(--font-serif);
-  font-variant-numeric: lining-nums;
-  font-weight: 600;
-  font-size: 1.1rem;
-  color: var(--accent);
-  border-bottom: 2px solid var(--accent);
-  line-height: 1.1;
+.story-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 5vw, 1.7rem);
 }
 
-@media (min-width: 760px) {
-  .story {
-    max-width: 60rem;
+body:lang(ta) .story-title,
+body:lang(te) .story-title {
+  font-size: clamp(1.15rem, 4.4vw, 1.4rem);
+  line-height: 1.45;
+}
+
+/* As wide as the page allows, up to 560px, and short enough to fit on screen under the title. */
+.story-frame {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-width: min(560px, calc((100vh - 10rem) * 0.8));
+  overflow: hidden;
+  contain: layout paint;
+  isolation: isolate;
+  border: 1px solid var(--accent-line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 14px 34px -14px rgba(92, 20, 32, 0.35), 0 2px 6px rgba(59, 36, 24, 0.06);
+}
+
+@supports (height: 100svh) {
+  .story-frame {
+    max-width: min(560px, calc((100svh - 10rem) * 0.8));
   }
-  .chapter {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
+}
+
+/* 4:5 (width:height) without aspect-ratio, which older phones lack. */
+.story-frame::before {
+  content: '';
+  display: block;
+  padding-top: 125%;
+}
+
+.story .story-frame > .scene,
+.story .story-frame > .story-still {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.story-still {
+  display: block;
+  object-fit: cover;
+}
+
+/* The stage pins centred in the space below the floating pill. app.js measures its height into
+   --stage-h; until then it pins just below the pill. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .story-chapter--scene {
+    height: 200vh;
   }
-  .chapter-image {
-    height: 100%;
-    aspect-ratio: auto;
-    min-height: 260px;
+
+  .js .story-chapter--scene .story-stage {
+    position: -webkit-sticky;
+    position: sticky;
+    top: var(--topbar-height);
   }
-  .chapter:nth-child(even) .chapter-image {
-    order: 2;
+
+  @supports (top: max(1px, 2px)) {
+    .js .story-chapter--scene .story-stage {
+      top: max(var(--topbar-height), calc((100vh + var(--topbar-height) - var(--stage-h, 100vh)) / 2));
+    }
   }
-  .chapter-body {
-    padding: 1.75rem;
+
+  @supports (height: 100svh) {
+    .js .story-chapter--scene .story-stage {
+      top: max(var(--topbar-height), calc((100svh + var(--topbar-height) - var(--stage-h, 100svh)) / 2));
+    }
   }
 }
 

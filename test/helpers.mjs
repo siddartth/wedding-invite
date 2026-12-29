@@ -12,7 +12,10 @@ export const fixturePath = (name) => path.join(HERE, 'fixtures', name);
 const tempDirs = [];
 process.on('exit', () => tempDirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 
-/** Creates a temp site folder holding config.json and stand-in files for every assets/ path it mentions. */
+/**
+ * Creates a temp site folder holding config.json and stand-in files for every assets/ path it mentions,
+ * plus an empty scenes/ folder, so the story scenes committed in src/story/ never affect the tests.
+ */
 export function makeSite(mutate = () => {}) {
   const rootDir = mkdtempSync(path.join(tmpdir(), 'invite-test-'));
   tempDirs.push(rootDir);
@@ -22,12 +25,14 @@ export function makeSite(mutate = () => {}) {
   const configPath = path.join(rootDir, 'config.json');
   writeFileSync(configPath, text);
   mkdirSync(path.join(rootDir, 'assets'), { recursive: true });
+  const scenesDir = path.join(rootDir, 'scenes');
+  mkdirSync(scenesDir);
   for (const ref of assetRefs(config)) {
     const file = path.join(rootDir, ref);
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, 'stand-in');
   }
-  return { rootDir, configPath, config, text };
+  return { rootDir, configPath, scenesDir, config, text };
 }
 
 function assetRefs(value, found = new Set()) {

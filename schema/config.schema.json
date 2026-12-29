@@ -185,10 +185,9 @@
       "type": "object",
       "patternProperties": { "^_": true },
       "additionalProperties": false,
-      "required": ["heading", "intro", "chapters"],
+      "required": ["heading", "chapters"],
       "properties": {
         "heading": { "$ref": "#/$defs/localized" },
-        "intro": { "$ref": "#/$defs/localizedOptional" },
         "chapters": {
           "type": "array",
           "items": { "$ref": "#/$defs/chapter" }
@@ -436,13 +435,10 @@
       "type": "object",
       "patternProperties": { "^_": true },
       "additionalProperties": false,
-      "required": ["id", "title", "text"],
+      "required": ["id", "title"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "place": { "$ref": "#/$defs/localizedOptional" },
-        "date_label": { "$ref": "#/$defs/localizedOptional" },
         "title": { "$ref": "#/$defs/localized" },
-        "text": { "$ref": "#/$defs/localized" },
         "image": { "$ref": "#/$defs/assetOrUrl" },
         "image_alt": { "$ref": "#/$defs/localizedOptional" }
       }

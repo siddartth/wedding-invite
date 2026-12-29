@@ -123,27 +123,15 @@
   },
 
   "story": {
-    "_help": "Chapters appear in this order. In text, a blank line (\\n\\n) starts a new paragraph. image: a file in assets/ or an https:// link, or \"\" for none.",
+    "_help": "Chapters appear in this order, each as its title over a picture. A chapter with an animated scene (src/story/<id>/, matched by id) shows the scene; otherwise it shows image: a file in assets/ or an https:// link (upright 4:5 pictures fit best), or \"\" for none. image_alt describes the picture for guests who use a screen reader.",
     "heading": { "en": "Our Story", "ta": "எங்கள் கதை", "te": "మా కథ" },
-    "intro": { "en": "", "ta": "", "te": "" },
     "chapters": [
       {
         "id": "laguna-beach",
-        "place": {
-          "en": "Laguna Beach, California",
-          "ta": "லகுனா பீச், கலிபோர்னியா",
-          "te": "లగూనా బీచ్, కాలిఫోర్నియా"
-        },
-        "date_label": { "en": "[Month Year]", "ta": "[மாதம் ஆண்டு]", "te": "[నెల సంవత్సరం]" },
         "title": {
           "en": "Where it all began",
           "ta": "எல்லாம் தொடங்கிய இடம்",
           "te": "అంతా మొదలైన చోటు"
-        },
-        "text": {
-          "en": "[Tell the story of how you met at Laguna Beach — a few sentences is perfect.]",
-          "ta": "[லகுனா பீச்சில் நீங்கள் சந்தித்த கதையை சில வரிகளில் எழுதுங்கள்.]",
-          "te": "[లగూనా బీచ్‌లో మీరు ఎలా కలిశారో కొన్ని వాక్యాల్లో రాయండి.]"
         },
         "image": "assets/story/laguna-beach.svg",
         "image_alt": {
@@ -154,14 +142,7 @@
       },
       {
         "id": "auto-journey",
-        "place": { "en": "[Where the auto ride happened]", "ta": "[ஆட்டோ பயணம் நடந்த இடம்]", "te": "[ఆటో ప్రయాణం జరిగిన చోటు]" },
-        "date_label": { "en": "[Month Year]", "ta": "[மாதம் ஆண்டு]", "te": "[నెల సంవత్సరం]" },
         "title": { "en": "The auto journey", "ta": "ஆட்டோ பயணம்", "te": "ఆటో ప్రయాణం" },
-        "text": {
-          "en": "[Share the auto-rickshaw adventure — where you were going and what happened on the way.]",
-          "ta": "[ஆட்டோ பயண அனுபவத்தைப் பகிருங்கள் — எங்கே சென்றீர்கள், வழியில் என்ன நடந்தது.]",
-          "te": "[ఆటో ప్రయాణ అనుభవాన్ని పంచుకోండి — ఎక్కడికి వెళ్తున్నారు, దారిలో ఏం జరిగింది.]"
-        },
         "image": "assets/story/auto-journey.svg",
         "image_alt": {
           "en": "An auto-rickshaw on the road",
@@ -171,14 +152,7 @@
       },
       {
         "id": "chennai-arrival",
-        "place": { "en": "Chennai", "ta": "சென்னை", "te": "చెన్నై" },
-        "date_label": { "en": "[Month Year]", "ta": "[மாதம் ஆண்டு]", "te": "[నెల సంవత్సరం]" },
         "title": { "en": "Arriving in Chennai", "ta": "சென்னை வருகை", "te": "చెన్నై రాక" },
-        "text": {
-          "en": "[Describe arriving in Chennai and what came next.]",
-          "ta": "[சென்னைக்கு வந்ததையும் அதன் பிறகு நடந்ததையும் விவரியுங்கள்.]",
-          "te": "[చెన్నైకి వచ్చిన విషయం, ఆ తర్వాత ఏం జరిగిందో వివరించండి.]"
-        },
         "image": "assets/story/chennai-arrival.svg",
         "image_alt": {
           "en": "A temple gopuram by the sea in Chennai",
