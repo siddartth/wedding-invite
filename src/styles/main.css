@@ -1,16 +1,29 @@
-/* Wedding invite — traditional maroon & gold. Colours come from config.json (theme) as CSS variables. */
+/* Wedding invite — traditional ivory, maroon & gold. Colours come from config.json (theme) as CSS variables;
+   the garland, lamp and kolam artwork lives in assets/decor/ and only shows with theme.motif "garlands". */
 
 :root {
-  --primary: #7b1e2b;
-  --accent: #c9a227;
-  --bg: #fbf4e6;
-  --surface: #fffbf3;
-  --text: #3b2418;
+  --primary: #7a1f2b;
+  --accent: #b98a2e;
+  --bg: #fbf5e8;
+  --surface: #fffaf0;
+  --text: #2f2620;
   --on-primary: #fff8ea;
   --error: #b3261e;
-  --radius: 14px;
+  --radius: 12px;
+  /* gold dark enough to read as text on the ivory background */
+  --accent-text: var(--accent);
+  --accent-line: rgba(185, 138, 46, 0.45);
+  --gutter: 1.25rem;
   --font-sans: 'Noto Sans', 'Noto Sans Tamil', 'Noto Sans Telugu', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Cormorant Garamond', 'Noto Serif Tamil', 'Noto Serif Telugu', 'Noto Sans Tamil', 'Noto Sans Telugu', Georgia, serif;
+  --font-serif: 'EB Garamond', 'Noto Serif Tamil', 'Noto Serif Telugu', 'Noto Sans Tamil', 'Noto Sans Telugu', Georgia, serif;
+  --font-script: 'Great Vibes', 'Noto Serif Tamil', 'Noto Serif Telugu', 'EB Garamond', cursive;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  :root {
+    --accent-text: color-mix(in srgb, var(--accent) 82%, #3a2410);
+    --accent-line: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
 }
 
 *,
@@ -34,9 +47,9 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.55;
   overflow-wrap: break-word;
   position: relative;
 }
@@ -44,8 +57,17 @@ body {
 /* Tamil and Telugu glyphs are taller and words are longer: give them more room. */
 body:lang(ta),
 body:lang(te) {
+  font-size: 1.02rem;
   line-height: 1.8;
 }
+
+main,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------------ decor */
 
 body.motif-kolam::before {
   content: '';
@@ -56,6 +78,51 @@ body.motif-kolam::before {
   background-image: radial-gradient(var(--accent) 1px, transparent 1.6px);
   background-size: 26px 26px;
   opacity: 0.16;
+}
+
+/* Watercolour paper and a jasmine–marigold garland down each side. On phones the garlands are
+   narrower and tucked partly off-screen, and the page gutter grows to match, so text is never covered.
+   A negative offset trims the garland's outer edge inside the page (no sideways scrolling). */
+body.motif-garlands {
+  --garland-width: 38px;
+  --garland-offset: -13px;
+  --gutter: calc(var(--garland-width) + var(--garland-offset) + 0.6rem);
+  background: url(decor/paper.svg) center top / 640px 900px, var(--bg);
+}
+
+body.motif-garlands::before,
+body.motif-garlands::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  width: calc(var(--garland-width) + min(0px, var(--garland-offset)));
+  pointer-events: none;
+  background: url(decor/garland-side.svg) right top / var(--garland-width) auto repeat-y;
+}
+
+body.motif-garlands::before {
+  left: max(0px, var(--garland-offset));
+}
+
+body.motif-garlands::after {
+  right: max(0px, var(--garland-offset));
+  transform: scaleX(-1);
+}
+
+@media (min-width: 480px) {
+  body.motif-garlands {
+    --garland-width: 52px;
+    --garland-offset: -8px;
+  }
+}
+
+@media (min-width: 900px) {
+  body.motif-garlands {
+    --garland-width: 68px;
+    --garland-offset: 6px;
+  }
 }
 
 img {
@@ -75,19 +142,20 @@ h3 {
   line-height: 1.2;
   color: var(--primary);
   margin: 0 0 0.75rem;
+  text-wrap: balance;
 }
 
 h2 {
-  font-size: clamp(1.9rem, 7vw, 2.5rem);
+  font-size: clamp(2rem, 7.5vw, 2.6rem);
 }
 
 h3 {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
 }
 
 body:lang(ta) h2,
 body:lang(te) h2 {
-  font-size: clamp(1.5rem, 6vw, 2.1rem);
+  font-size: clamp(1.45rem, 6vw, 2rem);
   line-height: 1.4;
 }
 
@@ -126,10 +194,19 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.45rem max(0.75rem, env(safe-area-inset-right)) 0.45rem max(0.75rem, env(safe-area-inset-left));
-  background: var(--primary);
-  border-bottom: 2px solid var(--accent);
-  color: var(--on-primary);
+  padding: 0.4rem max(var(--gutter), env(safe-area-inset-right)) 0.4rem max(var(--gutter), env(safe-area-inset-left));
+  background: rgba(255, 250, 240, 0.92);
+  border-bottom: 1px solid var(--accent-line);
+  color: var(--primary);
+  font-family: var(--font-sans);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .topbar {
+    background: rgba(255, 250, 240, 0.78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
 }
 
 .lang-switch {
@@ -145,15 +222,16 @@ p {
   padding: 0.2rem 0.8rem;
   border-radius: 999px;
   border: 1px solid transparent;
-  color: var(--on-primary);
+  color: var(--primary);
   text-decoration: none;
   font-size: 0.95rem;
   line-height: 1.2;
 }
 
 .lang-switch a[aria-current='page'] {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
   font-weight: 600;
 }
 
@@ -169,7 +247,7 @@ p {
   border-radius: 999px;
   border: 1px solid var(--accent);
   background: transparent;
-  color: var(--on-primary);
+  color: var(--primary);
   font: inherit;
   font-size: 0.9rem;
   cursor: pointer;
@@ -241,56 +319,61 @@ p {
 /* ------------------------------------------------------------------- hero */
 
 .hero {
-  background: var(--primary);
-  color: var(--on-primary);
-  padding: 1.25rem 1rem 2.5rem;
+  padding: 0 0 1rem;
   text-align: center;
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* Swags of jasmine and marigold across the top; "round" fits a whole number of swags to the width. */
+.swag {
+  height: clamp(62px, 19vw, 104px);
+  margin-bottom: -0.5rem;
+  background: url(decor/garland-swag.svg) left top / 170px 100% round no-repeat;
+}
+
+@media (min-width: 900px) {
+  .swag {
+    background-size: 210px 100%;
+  }
 }
 
 .hero-frame {
-  position: relative;
-  max-width: 34rem;
+  max-width: 36rem;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 2.25rem;
-  border: 2px solid var(--accent);
-  outline: 1px solid var(--accent);
-  outline-offset: -8px;
-  border-radius: 6px;
+  padding: 1.25rem var(--gutter) 0.5rem;
 }
 
-.motif-kolam .hero-frame::before,
-.motif-kolam .hero-frame::after {
-  content: '';
-  position: absolute;
-  width: 54px;
-  height: 54px;
+/* Even out short last lines ("…of our / daughter") on narrow screens. */
+.hero-frame p {
+  text-wrap: balance;
+}
+
+.knot {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 1rem;
   background: var(--accent);
-  -webkit-mask: url(motifs/kolam.svg) center / contain no-repeat;
-  mask: url(motifs/kolam.svg) center / contain no-repeat;
+  -webkit-mask: url(decor/kolam-knot.svg) center / contain no-repeat;
+  mask: url(decor/kolam-knot.svg) center / contain no-repeat;
 }
 
-.motif-kolam .hero-frame::before {
-  top: -27px;
-  left: calc(50% - 27px);
-}
-
-.motif-kolam .hero-frame::after {
-  bottom: -27px;
-  left: calc(50% - 27px);
+.motif-kolam .knot {
+  -webkit-mask-image: url(motifs/kolam.svg);
+  mask-image: url(motifs/kolam.svg);
 }
 
 .blessing {
-  font-size: 0.95rem;
+  font-size: 1rem;
   letter-spacing: 0.04em;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
+  color: var(--accent-text);
+  margin-bottom: 1rem;
 }
 
 .eyebrow {
   text-transform: uppercase;
-  letter-spacing: 0.22em;
-  font-size: 0.8rem;
-  margin-bottom: 1.5rem;
+  letter-spacing: 0.2em;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
 }
 
 body:lang(ta) .eyebrow,
@@ -299,38 +382,26 @@ body:lang(te) .eyebrow {
   font-size: 0.95rem;
 }
 
-.monogram {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 128px;
-  height: 128px;
-  margin: 0 auto 1.5rem;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
-  box-shadow: inset 0 0 0 6px var(--primary), inset 0 0 0 7px var(--accent);
-  font-family: var(--font-serif);
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: var(--accent);
-  white-space: nowrap;
+.hosts {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--primary);
+  margin-bottom: 0.2rem;
 }
 
-.couple-illustration {
-  display: block;
-  width: min(260px, 70vw);
-  margin: 0 auto 1.5rem;
-  border-radius: 50%;
-  border: 3px solid var(--accent);
-  object-fit: cover;
-  aspect-ratio: 1;
+.invitation {
+  font-size: 1.12rem;
+  margin-bottom: 0.6rem;
 }
 
 .couple-names {
-  color: var(--on-primary);
-  font-size: clamp(2.6rem, 13vw, 4.2rem);
-  font-weight: 700;
-  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(2.7rem, 12.5vw, 3.9rem);
+  line-height: 1.12;
+  color: var(--accent-text);
+  margin: 0.4rem 0 0.6rem;
 }
 
 .couple-names .name {
@@ -339,26 +410,134 @@ body:lang(te) .eyebrow {
 
 .couple-names .amp {
   display: block;
-  color: var(--accent);
-  font-size: 0.6em;
-  margin: 0.15em 0;
+  font-size: 0.72em;
+  line-height: 1;
 }
 
+.couple-names .name-prefix {
+  white-space: nowrap;
+}
+
+/* Script fonts have no Tamil or Telugu letters: those pages use the serif in gold instead. */
 body:lang(ta) .couple-names,
 body:lang(te) .couple-names {
-  font-size: clamp(2rem, 10vw, 3.2rem);
-  line-height: 1.35;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 8.5vw, 2.6rem);
+  line-height: 1.4;
+}
+
+body:lang(ta) .couple-names .amp,
+body:lang(te) .couple-names .amp {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 1.15em;
+}
+
+body:lang(ta) .couple-names .name-prefix,
+body:lang(te) .couple-names .name-prefix {
+  font-size: 0.72em;
+}
+
+.under-names {
+  font-style: italic;
+  font-size: 1.08rem;
+  margin: 0 auto;
+  max-width: 30rem;
+}
+
+body:lang(ta) .under-names,
+body:lang(te) .under-names {
+  font-style: normal;
+  font-size: 0.98rem;
 }
 
 .hero .divider {
-  margin: 1.5rem auto;
+  margin: 1.25rem auto;
+}
+
+.schedule {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.schedule p {
+  margin: 0;
+}
+
+.schedule-title,
+.hero-venue-label {
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--primary);
+}
+
+body:lang(ta) .schedule-title,
+body:lang(te) .schedule-title,
+body:lang(ta) .hero-venue-label,
+body:lang(te) .hero-venue-label {
+  font-size: 1.15rem;
+}
+
+.schedule-when {
+  font-size: 1.12rem;
+}
+
+/* Phones: date and time on separate lines. Wider screens: "date | time" on one line, like the printed card. */
+.schedule-when time,
+.schedule-time {
+  display: block;
+}
+
+.schedule-sep {
+  display: none;
+  padding: 0 0.15em;
+}
+
+@media (min-width: 600px) {
+  .schedule-when time,
+  .schedule-time {
+    display: inline;
+  }
+
+  .schedule-sep {
+    display: inline;
+  }
+}
+
+.schedule-venue {
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+.hero-venue p {
+  margin: 0;
+}
+
+.hero-venue-name {
+  font-weight: 500;
+}
+
+.hero-map {
+  margin-top: 0.35rem !important;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+}
+
+.hero-map a {
+  display: inline-block;
+  padding: 0.35rem 0.5rem;
+  text-underline-offset: 3px;
 }
 
 .hero-date {
-  font-family: var(--font-serif);
   font-size: 1.45rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--primary);
   margin-bottom: 0.25rem;
 }
 
@@ -368,15 +547,87 @@ body:lang(te) .hero-date {
 }
 
 .hero-location {
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
+  font-size: 1.1rem;
   margin-bottom: 0.5rem;
 }
 
+.compliments {
+  margin-top: 1.4rem;
+}
+
+.compliments p {
+  margin: 0;
+}
+
+.compliments-from {
+  font-style: italic;
+}
+
+body:lang(ta) .compliments-from,
+body:lang(te) .compliments-from {
+  font-style: normal;
+}
+
 .hashtag {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
-  margin: 0.75rem 0 0;
+  margin: 1rem 0 0;
+}
+
+/* Portrait between two brass lamps, standing on a bed of lotuses. */
+.hero-foot {
+  position: relative;
+  max-width: 34rem;
+  margin: 1.25rem auto 0;
+  padding: 0 var(--gutter);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.couple-illustration {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(232px, 56vw);
+  height: auto;
+}
+
+.monogram {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px var(--accent);
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.lamp {
+  position: absolute;
+  bottom: 0;
+  width: clamp(112px, 33vw, 196px);
+  aspect-ratio: 240 / 280;
+  background: url(decor/corner.svg) left bottom / contain no-repeat;
+  pointer-events: none;
+}
+
+.lamp-left {
+  left: calc(var(--gutter) - 0.6rem);
+}
+
+.lamp-right {
+  right: calc(var(--gutter) - 0.6rem);
+  transform: scaleX(-1);
 }
 
 /* ---------------------------------------------------------------- divider */
@@ -412,17 +663,45 @@ body:lang(te) .hero-date {
   mask: url(motifs/kolam.svg) center / contain no-repeat;
 }
 
+/* Thin gold scroll divider, like the printed invite. */
+.motif-garlands .divider {
+  height: 22px;
+  max-width: min(15rem, 72%);
+  background: var(--accent);
+  -webkit-mask: url(decor/divider.svg) center / contain no-repeat;
+  mask: url(decor/divider.svg) center / contain no-repeat;
+}
+
+.motif-garlands .divider::before {
+  content: none;
+}
+
 /* --------------------------------------------------------------- sections */
 
 .section {
   max-width: 42rem;
   margin: 0 auto;
-  padding: 3.25rem 1.25rem;
+  padding: 3rem var(--gutter);
   text-align: center;
 }
 
 .section + .section {
   border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.motif-garlands .section {
+  border-top: 0;
+}
+
+.motif-garlands main > .section::before {
+  content: '';
+  display: block;
+  width: min(15rem, 72%);
+  height: 22px;
+  margin: -1rem auto 2rem;
+  background: var(--accent);
+  -webkit-mask: url(decor/divider.svg) center / contain no-repeat;
+  mask: url(decor/divider.svg) center / contain no-repeat;
 }
 
 .family-invitation {
@@ -484,21 +763,22 @@ body:lang(te) .family-closing {
   align-items: center;
   padding: 0.75rem 0.25rem;
   background: var(--surface);
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-line);
   border-radius: var(--radius);
 }
 
 .countdown-num {
   font-family: var(--font-serif);
-  font-size: clamp(1.8rem, 9vw, 2.4rem);
-  font-weight: 700;
+  font-size: clamp(1.9rem, 9vw, 2.5rem);
+  font-weight: 600;
   line-height: 1.1;
   color: var(--primary);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .countdown-label {
-  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -534,7 +814,7 @@ body:lang(te) .countdown-label {
 
 .chapter {
   background: var(--surface);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--accent-line);
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: 0 6px 20px rgba(59, 36, 24, 0.07);
@@ -564,7 +844,8 @@ body:lang(te) .countdown-label {
 
 .chapter-number {
   font-family: var(--font-serif);
-  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
   font-size: 1.1rem;
   color: var(--accent);
   border-bottom: 2px solid var(--accent);
@@ -604,8 +885,8 @@ body:lang(te) .countdown-label {
 
 .event {
   background: var(--surface);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-top: 4px solid var(--primary);
+  border: 1px solid var(--accent-line);
+  border-top: 3px solid var(--primary);
   border-radius: var(--radius);
   padding: 1.25rem;
   box-shadow: 0 6px 20px rgba(59, 36, 24, 0.07);
@@ -636,7 +917,8 @@ body:lang(te) .countdown-label {
 }
 
 .event-details dt {
-  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--primary);
@@ -677,7 +959,7 @@ body:lang(te) .event-details dt {
   background: transparent;
   color: var(--primary);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -727,7 +1009,7 @@ body:lang(te) .event-details dt {
   margin: 1.5rem auto 0;
   text-align: left;
   background: var(--surface);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--accent-line);
   border-radius: var(--radius);
   padding: 1.25rem;
   box-shadow: 0 6px 20px rgba(59, 36, 24, 0.07);
@@ -749,6 +1031,7 @@ body:lang(te) .event-details dt {
 }
 
 .optional {
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: 0.88rem;
   opacity: 0.75;
@@ -767,6 +1050,7 @@ body:lang(te) .event-details dt {
   background: #fff;
   color: var(--text);
   font: inherit;
+  font-family: var(--font-sans);
   font-size: 1rem;
 }
 
@@ -820,6 +1104,7 @@ body:lang(te) .event-details dt {
 }
 
 .field-error {
+  font-family: var(--font-sans);
   color: var(--error);
   font-size: 0.9rem;
   margin: 0.35rem 0 0;
@@ -869,7 +1154,7 @@ body:lang(te) .event-details dt {
 /* ----------------------------------------------------------------- footer */
 
 .footer {
-  padding: 1rem 1.25rem calc(2.5rem + env(safe-area-inset-bottom));
+  padding: 1rem var(--gutter) calc(2.5rem + env(safe-area-inset-bottom));
   text-align: center;
 }
 
@@ -880,8 +1165,18 @@ body:lang(te) .event-details dt {
 }
 
 .footer-names {
-  font-weight: 600;
+  font-family: var(--font-script);
+  font-size: 2rem;
+  line-height: 1.3;
+  color: var(--accent-text);
   margin-bottom: 0;
+}
+
+body:lang(ta) .footer-names,
+body:lang(te) .footer-names {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
 }
 
 .not-found {
@@ -903,12 +1198,6 @@ body:lang(te) .event-details dt {
 }
 
 @media (min-width: 600px) {
-  .hero {
-    padding: 2.5rem 1.5rem 3.5rem;
-  }
-  .hero-frame {
-    padding: 3.25rem 2rem 3rem;
-  }
   .choice-row {
     grid-template-columns: 1fr 1fr;
   }

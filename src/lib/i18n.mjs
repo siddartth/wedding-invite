@@ -18,14 +18,23 @@ export function paragraphs(text) {
     .filter(Boolean);
 }
 
+const ordinal = (day) => (day % 100 >= 11 && day % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][day % 10] ?? 'th');
+
+/** "Tuesday, 16th March 2027" in English (invite style); the regular long date in other languages. */
 export function formatLongDate(iso, lang, timeZone) {
-  return new Intl.DateTimeFormat(localeFor(lang), {
+  const fmt = new Intl.DateTimeFormat(localeFor(lang), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone,
-  }).format(new Date(iso));
+  });
+  const date = new Date(iso);
+  if (lang !== 'en') return fmt.format(date);
+  return fmt
+    .formatToParts(date)
+    .map((part) => (part.type === 'day' ? part.value + ordinal(Number(part.value)) : part.value))
+    .join('');
 }
 
 export function formatDate(iso, lang, timeZone) {

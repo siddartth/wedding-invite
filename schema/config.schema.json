@@ -84,7 +84,10 @@
         "background": { "$ref": "#/$defs/color" },
         "surface": { "$ref": "#/$defs/color" },
         "text": { "$ref": "#/$defs/color" },
-        "motif": { "enum": ["kolam", "none"] }
+        "motif": {
+          "enum": ["garlands", "kolam", "none"],
+          "description": "\"garlands\" = jasmine & marigold garlands, brass lamps and kolam; \"kolam\" = kolam knots only; \"none\" = plain"
+        }
       }
     },
 
@@ -97,6 +100,14 @@
         "order": { "enum": ["bride_first", "groom_first"] },
         "bride": { "$ref": "#/$defs/localized" },
         "groom": { "$ref": "#/$defs/localized" },
+        "bride_prefix": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "small text shown before the bride's name on the invite card, like \"Chi. Sow.\""
+        },
+        "groom_prefix": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "small text shown before the groom's name on the invite card, like \"Chi.\""
+        },
         "hashtag": { "type": "string", "maxLength": 60 },
         "monogram": {
           "type": "string",
@@ -112,11 +123,31 @@
       "type": "object",
       "patternProperties": { "^_": true },
       "additionalProperties": false,
-      "required": ["eyebrow", "date_label", "location"],
       "properties": {
-        "eyebrow": { "$ref": "#/$defs/localized" },
+        "eyebrow": { "$ref": "#/$defs/localizedOptional" },
+        "hosts": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "the people inviting, shown above the names, like the bride's parents"
+        },
+        "invitation": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "the line between the hosts and the names, like \"cordially invite you to the wedding of our daughter\""
+        },
+        "under_names": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "a line under the couple's names, like \"S/o ...\""
+        },
+        "show_schedule": {
+          "type": "boolean",
+          "description": "true = list every shown event (title, date, time) and the venue on the invite card; false = show date_label and location instead"
+        },
         "date_label": { "$ref": "#/$defs/localizedOptional" },
-        "location": { "$ref": "#/$defs/localized" }
+        "location": { "$ref": "#/$defs/localizedOptional" },
+        "compliments_from": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "closing line at the bottom of the card, like \"With best compliments from\""
+        },
+        "compliments_names": { "$ref": "#/$defs/localizedOptional" }
       }
     },
 

@@ -128,7 +128,7 @@ If you get it wrong, nothing breaks. The check tells you the line number and wha
 - **Three languages:** most text looks like `{ "en": "…", "ta": "…", "te": "…" }`. If Tamil or Telugu is left `""`, the English text is shown there instead, so nothing is ever blank. English can't be empty.
 - **Placeholders** are text in `[square brackets]`, like `"[Bride]"`. The check lists any that are left so you can find them all, but it doesn't block publishing.
 - **Notes:** keys starting with `_`, like `"_help"`, are notes for you. They never appear on the site, and you can add your own, e.g. `"_note": "confirm with the caterer"`. The repository is public, so keep notes non-private.
-- **Dates and times** use the format `2027-02-13T09:30:00+05:30`: the date, a `T`, the time in 24-hour form, and `+05:30` for India.
+- **Dates and times** use the format `2027-03-17T09:30:00+05:30`: the date, a `T`, the time in 24-hour form, and `+05:30` for India.
 
 ### What each section controls
 
@@ -136,11 +136,11 @@ If you get it wrong, nothing breaks. The check tells you the line number and wha
 |---|---|
 | `site` | The browser tab title and the **WhatsApp link preview** (`title`, `description`, `og_image`), the languages and the default language. `url` can stay `""`; it's filled in automatically. `allow_search_engines: false` keeps the invite out of Google search results. |
 | `features` | **Show/hide whole sections** with `true`/`false`: `blessing`, `family`, `countdown`, `story`, `events`, `rsvp`, `music`, `language_switcher`. |
-| `theme` | Colours (hex codes like `#7b1e2b`) and the kolam border (`"motif": "kolam"` or `"none"`). |
-| `couple` | Names in each language, which name comes first, the hashtag, the monogram, and an optional couple illustration. |
-| `hero` | The top of the page: the small "Wedding Invitation" line, the date line (`""` = the automatic wedding date), and the city. |
+| `theme` | Colours (hex codes like `#7a1f2b`) and the decoration (`motif`): `"garlands"` for jasmine–marigold garlands, brass lamps and a kolam knot like the printed invite, `"kolam"` for kolam knots only, or `"none"` for a plain page. `primary` is the maroon of headings and buttons, `accent` the gold of the names, dividers and kolam. |
+| `couple` | Names in each language, which name comes first, the titles shown before the names on the invite card (`bride_prefix` "Chi. Sow.", `groom_prefix` "Chi."), the hashtag (`""` hides it), the monogram, and the couple's portrait. |
+| `hero` | The **invite card** at the top of the page. See [Change the invite card](#change-the-invite-card-top-of-the-page). |
 | `blessing` | The line at the very top (*Sri Ganeshaya Namah*). Turn it off with `features.blessing`. |
-| `family` | The invitation wording and the parents' and grandparents' lines. Use `""` to hide an optional line. |
+| `family` | A separate *With love from our families* section with the parents' and grandparents' lines. It is off (`features.family: false`) because the invite card already names the parents; turn it on if you want both. Use `""` to hide an optional line. |
 | `countdown` | Which event the countdown counts to (`target_event`), its heading, and the message shown after the wedding. |
 | `story` | Your story chapters: Laguna Beach, the auto journey, arriving in Chennai. Each has a place, date, title, text and picture. |
 | `venues` | Each venue's name, address, landmark and Google Maps link. Events point to a venue by its id (`main-hall`). |
@@ -152,19 +152,40 @@ If you get it wrong, nothing breaks. The check tells you the line number and wha
 
 ### Common changes
 
+#### Change the invite card (top of the page)
+
+The card follows the printed invite, top to bottom. Every line is under `hero` unless noted, and any line set to `""` in all three languages is left out.
+
+| Line on the card | Setting |
+|---|---|
+| *Sri Ganeshaya Namah* | `blessing` (switch off with `features.blessing`) |
+| An optional small heading | `eyebrow` (empty by default) |
+| *Smt. B. Rajani & Sri. B. V. Vijayabhaskar* | `hosts` |
+| *cordially invite you to the wedding of our daughter* | `invitation` |
+| *Chi. Sow. Janavi & Chi. Siddartth* | `couple.bride_prefix`, `couple.bride`, `couple.groom_prefix`, `couple.groom` |
+| *S/o Smt. Vimal Vasantha Prabhu & …* | `under_names` |
+| Each event with its date and time | Comes from `events` automatically (see below) |
+| Venue, address, landmark and map link | Comes from `venues`, shown once when all events are at the same venue |
+| *With best compliments from Chandana & Abishek* | `compliments_from`, `compliments_names` |
+| The couple's portrait between two lamps | `couple.illustration` |
+
+The card lists every shown event in date order with its title, date and time. The time is the event's `time_label` if it has one (like *from 6:30 p.m. onwards*), otherwise it is worked out from `start` and `end`. If events are at different venues, each line names its venue instead. To show just one date line instead of the list, set `"show_schedule": false`; the card then shows `date_label` (`""` = the countdown event's date) and `location`.
+
 #### Change an event's date or time
 
 Find the event under `events → items` and change `start` and `end`:
 
 ```json
-"start": "2027-02-13T09:30:00+05:30",
-"end": "2027-02-13T10:30:00+05:30",
+"start": "2027-03-17T09:30:00+05:30",
+"end": "2027-03-17T10:30:00+05:30",
 ```
 
 These times drive the displayed date, the countdown, the *Add to calendar* buttons and the RSVP "respond by" date.
 
 > [!NOTE]
-> If the event also has a `time_label` (the muhurtham does: `"Muhurtham: 9:30 AM – 10:30 AM"`), that text is shown **instead of** the automatic time. Update it too, or set all three languages to `""` to use the automatic time.
+> If the event also has a `time_label`, that text is shown **instead of** the automatic time. Both events have one, `"9:30 a.m. – 10:30 a.m."` and `"from 6:30 p.m. onwards"`, so update it too, or set all three languages to `""` to use the automatic time.
+>
+> An event always needs an `end`, even when the invite says *onwards*. The reception's `end` (9:30 p.m.) is a guess that is only used in the calendar files; change it if you know the real end time.
 
 #### Add an event
 
@@ -181,9 +202,9 @@ Events are always shown in date order, so their position in the list doesn't mat
   "audiences": [],
   "title": { "en": "Haldi", "ta": "மஞ்சள் நீராட்டு", "te": "హల్దీ" },
   "description": { "en": "[A short description]", "ta": "", "te": "" },
-  "start": "2027-02-12T09:00:00+05:30",
-  "end": "2027-02-12T11:00:00+05:30",
-  "venue": "mehendi-venue",
+  "start": "2027-03-16T09:00:00+05:30",
+  "end": "2027-03-16T11:00:00+05:30",
+  "venue": "main-hall",
   "dress_code": { "en": "Wear yellow!", "ta": "", "te": "" }
 },
 ```
@@ -196,7 +217,7 @@ Set `"show": false`. The event disappears from the page, the calendars and the R
 
 #### Show an event only to some guests (family-only links)
 
-The *Mehendi & Sangeet* event has `"audiences": ["family"]`, so it only appears on links ending in **`?invite=family`**:
+The *Mehendi & Sangeet* example event is switched off (`"show": false`) because the printed invite lists only the reception and muhurtham. Its date and wording are still examples, so update them before switching it on. It has `"audiences": ["family"]`, so if you set `"show": true` it only appears on links ending in **`?invite=family`**:
 
 - Everyone: `https://siddartth.github.io/wedding-invite/`
 - Family: `https://siddartth.github.io/wedding-invite/?invite=family`
@@ -225,10 +246,14 @@ Under `rsvp.fields`, set each question to `"required"`, `"optional"` or `"off"`:
 | Picture | Setting | Tips |
 |---|---|---|
 | Story chapters | `story → chapters → image` | Landscape works best. `""` hides the picture. |
-| Couple illustration | `couple.illustration` | Square-ish. `""` shows the monogram instead. |
-| WhatsApp link preview | `site.og_image` | **1200 × 630** pixels, under 300 KB. The default is a generic "Wedding Invitation" card. |
+| Couple portrait | `couple.illustration` | A portrait with a **transparent background** (PNG or WebP) about 800–1200 pixels wide looks best between the lamps. The current `assets/couple.webp` is cut out of the printed invite, so it's a little soft on large screens: if you have the original artwork at a higher resolution, upload it with a transparent background and point `couple.illustration` to it. `""` shows the monogram instead. |
+| WhatsApp link preview | `site.og_image` | **1200 × 630** pixels, under 300 KB. The current `assets/og-image.png` shows your names, both dates, the venue and the portrait; replace it if those change. |
 
 Always fill in the matching `_alt` text (a short description for visually impaired guests).
+
+#### Check the venue's map link
+
+The *Open in Google Maps* link for SVV Kalyana Mandapam is a Google Maps **search** for its address, because the printed invite has no map link. Open it once on your phone: if it lands on the right hall, you're done. If not, find the hall in Google Maps → **Share** → **Copy link**, and paste that as `venues → main-hall → map_url`.
 
 #### Add background music
 
@@ -275,7 +300,7 @@ WhatsApp builds the link preview (title, description, picture) from `site.title`
 
 ## Translations
 
-The Tamil and Telugu text in `config.json` are **drafts**. Please have a native speaker read every line before you share the invite, especially the family wording, blessings and event names. Dates and times are written out automatically in each language.
+The Tamil and Telugu text in `config.json` are **drafts**, including the names, the titles before the names and the invite-card lines transcribed from the printed English invite. Please have a native speaker read every line before you share the invite, especially the family wording, blessings and event names. For example, Telugu invites often write the bride's title as *చి.ల.సౌ.* rather than *చి. సౌ.*. Dates and times are written out automatically in each language.
 
 ---
 
@@ -292,7 +317,7 @@ npm run preview     # serve dist/ at http://localhost:4173
 npm run dev         # build + preview
 ```
 
-**How it works:** `scripts/build.mjs` validates `config.json` against [`schema/config.schema.json`](schema/config.schema.json) plus extra checks in `src/lib/config.mjs`, such as venue references, end after start, assets existing and friendly JSON syntax errors. It then pre-renders one static page per language (`/`, `/ta/`, `/te/`) with all text, dates and link-preview tags baked in, so pages work even for link-preview crawlers that don't run JavaScript. It also writes `.ics` calendar files per event, per language and per invite group. A small script, `src/client/app.js`, adds the countdown, the music button, invite-link events and the RSVP form. Fonts are self-hosted Noto Sans/Serif Tamil and Telugu subsets plus Cormorant Garamond, so the scripts render consistently on older phones.
+**How it works:** `scripts/build.mjs` validates `config.json` against [`schema/config.schema.json`](schema/config.schema.json) plus extra checks in `src/lib/config.mjs`, such as venue references, end after start, assets existing and friendly JSON syntax errors. It then pre-renders one static page per language (`/`, `/ta/`, `/te/`) with all text, dates and link-preview tags baked in, so pages work even for link-preview crawlers that don't run JavaScript. It also writes `.ics` calendar files per event, per language and per invite group. A small script, `src/client/app.js`, adds the countdown, the music button, invite-link events and the RSVP form. Fonts are self-hosted: EB Garamond for English text, Great Vibes for the script names, and Noto Sans/Serif Tamil and Telugu subsets, so the scripts render consistently on older phones. The garlands, lamps, kolam knot and dividers are hand-written SVGs in `assets/decor/`, so they stay sharp at any size and take their gold from `theme.accent`.
 
 The RSVP form posts JSON with `Content-Type: text/plain`, because Apps Script can't answer a CORS preflight. `apps-script/Code.gs` validates the request, takes a lock, applies the per-minute limit and appends the row. Responses are `{ok:true}` or `{ok:false, error}`, where `error` is `invalid`, `busy`, `closed` or `server`. `busy` (and HTTP 429/503) shows the "try again in a minute" message.
 
