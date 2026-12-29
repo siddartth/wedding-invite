@@ -63,33 +63,43 @@
   },
 
   "hero": {
-    "_help": "The invite card at the top, in this order: hosts, invitation, the couple's names, then three small lines under the names (bride_grandparents, under_names, groom_grandparents), then the schedule (every shown event with its date and time, and the venue) and the compliments lines (compliments_from, then the names: compliments_names, and compliments_names_2 on its own line below it). Any line set to \"\" is left out. eyebrow: an optional small heading above the hosts. show_schedule: false replaces the schedule with date_label (\"\" = the countdown event's date) and location.",
-    "_review": "Tamil and Telugu lines are drafts — please have a native speaker check them.",
+    "_help": "The invite card at the top, in this order: eyebrow (an optional small heading), invitation (the opening words), the couple's names on one line, the schedule (every shown event with its date and time, and the venue), then both families at the bottom, laid out the same way: families_from (a small heading) over bride_parents, an \"&\" and groom_parents; blessings_from (a small label) over bride_grandparents and groom_grandparents, one line each; compliments_from (a small label) over one line joining compliments_names and compliments_names_2 with a \"·\". Any line set to \"\" is left out, and so is a heading or label when every line under it is empty. show_schedule: false replaces the schedule with date_label (\"\" = the countdown event's date) and location.",
+    "_review": "Tamil and Telugu lines are drafts — please have a native speaker check them, especially the new opening words (invitation) and the headings families_from and blessings_from.",
     "eyebrow": { "en": "", "ta": "", "te": "" },
-    "hosts": {
-      "en": "Smt. B. Rajani & Sri. B. V. Vijayabhaskar",
-      "ta": "திருமதி பி. ரஜனி & திரு. பி. வி. விஜயபாஸ்கர்",
-      "te": "శ్రీమతి బి. రజని & శ్రీ బి. వి. విజయభాస్కర్"
-    },
     "invitation": {
-      "en": "cordially invite you to the wedding of our daughter",
-      "ta": "எங்கள் அன்பு மகளின் திருமணத்திற்குத் தங்களை அன்புடன் அழைக்கிறோம்",
-      "te": "మా కుమార్తె వివాహానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము"
-    },
-    "bride_grandparents": { "en": "", "ta": "", "te": "" },
-    "under_names": {
-      "en": "S/o Smt. Vimal Vasantha Prabhu & Late Sri V. Vasantha Prabhu",
-      "ta": "திருமதி விமல் வசந்த பிரபு & அமரர் திரு. வி. வசந்த பிரபு அவர்களின் அன்பு மகன்",
-      "te": "శ్రీమతి విమల్ వసంత ప్రభు & కీ.శే. శ్రీ వి. వసంత ప్రభు గార్ల కుమారుడు"
-    },
-    "groom_grandparents": {
-      "en": "Grandson of Late Sri Venkatachalam & Late Smt. Ramani and Sri Rajagopalan Sundaram & Smt. Mythili Rajagopalan",
-      "ta": "அமரர் திரு. வெங்கடாசலம் & அமரர் திருமதி ரமணி, திரு. ராஜகோபாலன் சுந்தரம் & திருமதி மைதிலி ராஜகோபாலன் அவர்களின் அன்பு பேரன்",
-      "te": "కీ.శే. శ్రీ వెంకటాచలం & కీ.శే. శ్రీమతి రమణి, శ్రీ రాజగోపాలన్ సుందరం & శ్రీమతి మైథిలి రాజగోపాలన్ గార్ల మనవడు"
+      "en": "Our families joyfully invite you to the wedding of",
+      "ta": "எங்கள் இரு குடும்பத்தினரும் திருமணத்திற்குத் தங்களை மகிழ்வுடன் அழைக்கிறோம்",
+      "te": "మా ఇరు కుటుంబాల తరఫున వివాహానికి మిమ్మల్ని సంతోషంగా ఆహ్వానిస్తున్నాము"
     },
     "show_schedule": true,
     "date_label": { "en": "", "ta": "", "te": "" },
     "location": { "en": "Chennai", "ta": "சென்னை", "te": "చెన్నై" },
+    "families_from": {
+      "en": "With love from",
+      "ta": "அன்புடன்",
+      "te": "ప్రేమతో"
+    },
+    "bride_parents": {
+      "en": "Smt. B. Rajani & Sri B. V. Vijayabhaskar",
+      "ta": "திருமதி பி. ரஜனி & திரு. பி. வி. விஜயபாஸ்கர்",
+      "te": "శ్రీమతి బి. రజని & శ్రీ బి. వి. విజయభాస్కర్"
+    },
+    "groom_parents": {
+      "en": "Smt. Vimal Vasantha Prabhu & Late Sri V. Vasantha Prabhu",
+      "ta": "திருமதி விமல் வசந்த பிரபு & அமரர் திரு. வி. வசந்த பிரபு",
+      "te": "శ్రీమతి విమల్ వసంత ప్రభు & కీ.శే. శ్రీ వి. వసంత ప్రభు"
+    },
+    "blessings_from": {
+      "en": "With the blessings of",
+      "ta": "பெரியோர்களின் நல்லாசியுடன்",
+      "te": "పెద్దల ఆశీస్సులతో"
+    },
+    "bride_grandparents": { "en": "", "ta": "", "te": "" },
+    "groom_grandparents": {
+      "en": "Late Sri Venkatachalam & Late Smt. Ramani, Sri Rajagopalan Sundaram & Smt. Mythili Rajagopalan",
+      "ta": "அமரர் திரு. வெங்கடாசலம் & அமரர் திருமதி ரமணி, திரு. ராஜகோபாலன் சுந்தரம் & திருமதி மைதிலி ராஜகோபாலன்",
+      "te": "కీ.శే. శ్రీ వెంకటాచలం & కీ.శే. శ్రీమతి రమణి, శ్రీ రాజగోపాలన్ సుందరం & శ్రీమతి మైథిలి రాజగోపాలన్"
+    },
     "compliments_from": {
       "en": "With best compliments from",
       "ta": "நல்வாழ்த்துக்களுடன்",

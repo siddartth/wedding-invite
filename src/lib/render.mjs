@@ -240,13 +240,24 @@ function renderHero(ctx, countdownEvent) {
     </div>`
     : '';
 
-  const underNames = [hero.bride_grandparents, hero.under_names, hero.groom_grandparents].map(L).filter(Boolean);
-  const complimentsNames = [hero.compliments_names, hero.compliments_names_2].map(L).filter(Boolean);
-  const compliments = L(hero.compliments_from) || complimentsNames.length
+  // Both families, laid out the same way. A label is left out when every line under it is empty.
+  const lines = (...values) => values.map(L).filter(Boolean);
+  const parents = lines(hero.bride_parents, hero.groom_parents);
+  const grandparents = lines(hero.bride_grandparents, hero.groom_grandparents);
+  const siblings = lines(hero.compliments_names, hero.compliments_names_2);
+  const label = (value, cls) => (L(value) ? html`<p class="${cls}">${L(value)}</p>` : '');
+  // A long line wraps only between people (before an "&", after a comma), never between "Sri" and a name.
+  const people = (line) => line.split(/ (?=& )|(?<=,) /).map((part, i) => html`${i ? ' ' : ''}<span class="together">${part}</span>`);
+  const families = parents.length || grandparents.length || siblings.length
     ? html`
-    <div class="compliments">
-      ${L(hero.compliments_from) ? html`<p class="compliments-from">${L(hero.compliments_from)}</p>` : ''}
-      ${complimentsNames.map((names) => html`<p class="compliments-names">${names}</p>`)}
+    ${divider()}
+    <div class="families">
+      ${parents.length ? html`${label(hero.families_from, 'families-from')}
+      ${parents.map((line, i) => html`${i ? html`<p class="parents-amp">&amp;</p>` : ''}<p class="parents">${people(line)}</p>`)}` : ''}
+      ${grandparents.length ? html`${label(hero.blessings_from, 'families-label')}
+      ${grandparents.map((line) => html`<p class="grandparents">${people(line)}</p>`)}` : ''}
+      ${siblings.length ? html`${label(hero.compliments_from, 'families-label')}
+      <p class="compliments-names">${siblings.map((names, i) => html`${i ? ' ' : ''}<span class="together">${names}${i < siblings.length - 1 ? html`&nbsp;<span class="names-sep" aria-hidden="true">·</span><span class="visually-hidden">,</span>` : ''}</span>`)}</p>` : ''}
     </div>`
     : '';
 
@@ -261,20 +272,16 @@ function renderHero(ctx, countdownEvent) {
     ${knot ? html`<div class="knot" aria-hidden="true"></div>` : ''}
     ${features.blessing && L(config.blessing) ? html`<p class="blessing">${L(config.blessing)}</p>` : ''}
     ${L(hero.eyebrow) ? html`<p class="eyebrow">${L(hero.eyebrow)}</p>` : ''}
-    ${L(hero.hosts) ? html`<p class="hosts">${L(hero.hosts)}</p>` : ''}
     ${L(hero.invitation) ? html`<p class="invitation">${L(hero.invitation)}</p>` : ''}
     <h1 id="couple-names" class="couple-names">
-      ${name(first)}
-      <span class="amp" aria-hidden="true">&amp;</span><span class="visually-hidden"> &amp; </span>
-      ${name(second)}
+      ${name(first)} <span class="amp" aria-hidden="true">&amp;</span><span class="visually-hidden"> &amp; </span>&nbsp;${name(second)}
     </h1>
-    ${underNames.map((line) => html`<p class="under-names">${line}</p>`)}
     ${divider()}
     ${schedule.length
       ? html`${scheduleList}${venueBlock ? html`${divider()}${venueBlock}` : ''}`
       : html`${dateLabel ? html`<p class="hero-date">${dateLabel}</p>` : ''}
     ${L(hero.location) ? html`<p class="hero-location">${L(hero.location)}</p>` : ''}`}
-    ${compliments}
+    ${families}
     ${couple.hashtag ? html`<p class="hashtag">${couple.hashtag}</p>` : ''}
   </div>
   <div class="hero-foot">

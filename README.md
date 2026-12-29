@@ -154,22 +154,23 @@ If you get it wrong, nothing breaks. The check tells you the line number and wha
 
 #### Change the invite card (top of the page)
 
-The card follows the printed invite, top to bottom. Every line is under `hero` unless noted, and any line set to `""` in all three languages is left out.
+The card reads top to bottom as below, with both families laid out the same way at the bottom. Every line is under `hero` unless noted, and any line set to `""` in all three languages is left out. A small heading or label is left out too when every line under it is empty.
 
 | Line on the card | Setting |
 |---|---|
 | *Sri Ganeshaya Namah* | `blessing` (switch off with `features.blessing`) |
 | An optional small heading | `eyebrow` (empty by default) |
-| *Smt. B. Rajani & Sri. B. V. Vijayabhaskar* | `hosts` |
-| *cordially invite you to the wedding of our daughter* | `invitation` |
-| *Chi. Sow. Janavi & Chi. Siddartth* | `couple.bride_prefix`, `couple.bride`, `couple.groom_prefix`, `couple.groom` |
-| *Granddaughter of …* (the bride's grandparents; empty for now) | `bride_grandparents` |
-| *S/o Smt. Vimal Vasantha Prabhu & …* | `under_names` |
-| *Grandson of Late Sri Venkatachalam & …* | `groom_grandparents` |
+| *Our families joyfully invite you to the wedding of* | `invitation` |
+| *Chi. Sow. Janavi & Chi. Siddartth*, on one line | `couple.bride_prefix`, `couple.bride`, `couple.groom_prefix`, `couple.groom` |
 | Each event with its date and time | Comes from `events` automatically (see below) |
 | Venue, address, landmark and map link | Comes from `venues`, shown once when all events are at the same venue |
+| *With love from* | `families_from` |
+| *Smt. B. Rajani & Sri B. V. Vijayabhaskar*, an *&*, then *Smt. Vimal Vasantha Prabhu & …* | `bride_parents`, `groom_parents` |
+| *With the blessings of* | `blessings_from` |
+| The bride's grandparents (empty for now), then *Late Sri Venkatachalam & …*, one line each | `bride_grandparents`, `groom_grandparents` |
 | *With best compliments from* | `compliments_from` |
-| *Chandana & Abishek*, then *Kunnal & Lakshmi* on the next line | `compliments_names`, `compliments_names_2` |
+| *Chandana & Abishek · Kunnal & Lakshmi* | `compliments_names`, `compliments_names_2` |
+| #hashtag | `couple.hashtag` |
 | The couple's portrait between two lamps | `couple.illustration` |
 
 The card lists every shown event in date order with its title, date and time. The time is the event's `time_label` if it has one (like *from 6:30 p.m. onwards*), otherwise it is worked out from `start` and `end`. If events are at different venues, each line names its venue instead. To show just one date line instead of the list, set `"show_schedule": false`; the card then shows `date_label` (`""` = the countdown event's date) and `location`.

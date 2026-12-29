@@ -509,40 +509,29 @@ body:lang(te) .eyebrow {
   font-size: 0.95rem;
 }
 
-.hosts {
-  font-size: 1.3rem;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--primary);
-  margin-bottom: 0.2rem;
-}
-
 .invitation {
   font-size: 1.12rem;
   margin-bottom: 0.6rem;
 }
 
+/* Both names on one line, sized to the card's width so the line fits in every language. If it ever
+   can't (very narrow screens or longer names), it wraps before the "&" rather than overflowing. */
 .couple-names {
   font-family: var(--font-script);
   font-weight: 400;
-  font-size: clamp(2.7rem, 12.5vw, 3.9rem);
-  line-height: 1.12;
+  font-size: clamp(1.25rem, calc((100vw - 4.5rem) * 0.08), 3.2rem);
+  line-height: 1.25;
   color: var(--accent-text);
   margin: 0.4rem 0 0.6rem;
 }
 
 .couple-names .name {
-  display: block;
+  white-space: nowrap;
 }
 
 .couple-names .amp {
-  display: block;
-  font-size: 0.72em;
-  line-height: 1;
-}
-
-.couple-names .name-prefix {
-  white-space: nowrap;
+  font-size: 0.8em;
+  padding: 0 0.06em;
 }
 
 /* Script fonts have no Tamil or Telugu letters: those pages use the serif in gold instead. */
@@ -550,8 +539,33 @@ body:lang(ta) .couple-names,
 body:lang(te) .couple-names {
   font-family: var(--font-serif);
   font-weight: 600;
-  font-size: clamp(1.75rem, 8.5vw, 2.6rem);
-  line-height: 1.4;
+  line-height: 1.5;
+}
+
+body:lang(ta) .couple-names {
+  font-size: clamp(1rem, calc((100vw - 4.5rem) * 0.064), 2.4rem);
+}
+
+body:lang(te) .couple-names {
+  font-size: clamp(1.25rem, calc((100vw - 4.5rem) * 0.11), 2.6rem);
+}
+
+@supports (width: 1cqi) {
+  .hero-frame {
+    container-type: inline-size;
+  }
+
+  .couple-names {
+    font-size: clamp(1.25rem, 8cqi, 3.2rem);
+  }
+
+  body:lang(ta) .couple-names {
+    font-size: clamp(1rem, 6.4cqi, 2.4rem);
+  }
+
+  body:lang(te) .couple-names {
+    font-size: clamp(1.25rem, 11cqi, 2.6rem);
+  }
 }
 
 body:lang(ta) .couple-names .amp,
@@ -565,24 +579,6 @@ body:lang(ta) .couple-names .name-prefix,
 body:lang(te) .couple-names .name-prefix {
   font-size: 0.72em;
 }
-
-.under-names {
-  font-style: italic;
-  font-size: 1.08rem;
-  margin: 0 auto;
-  max-width: 30rem;
-}
-
-body:lang(ta) .under-names,
-body:lang(te) .under-names {
-  font-style: normal;
-  font-size: 0.98rem;
-}
-
-.under-names + .under-names {
-  margin-top: 0.45rem;
-}
-
 .hero .divider {
   margin: 1.25rem auto;
 }
@@ -682,21 +678,70 @@ body:lang(te) .hero-date {
   margin-bottom: 0.5rem;
 }
 
-.compliments {
-  margin-top: 1.4rem;
-}
-
-.compliments p {
+/* Both families close the card, laid out the same way. */
+.families p {
   margin: 0;
 }
 
-.compliments-from {
+.families .families-from {
   font-style: italic;
+  margin-bottom: 0.3rem;
 }
 
-body:lang(ta) .compliments-from,
-body:lang(te) .compliments-from {
+.families > p:first-child {
+  margin-top: 0;
+}
+
+.parents {
+  font-size: 1.08rem;
+}
+
+.families .parents-amp {
+  font-family: var(--font-script);
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--accent-text);
+  margin: 0.2rem 0;
+}
+
+.families .families-label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin: 1.2rem 0 0.3rem;
+}
+
+.grandparents,
+.compliments-names {
+  font-size: 0.92rem;
+}
+
+.families .grandparents + .grandparents {
+  margin-top: 0.4rem;
+}
+
+/* One person, or one pair of siblings with its "·": kept together when a line wraps. */
+.families .together {
+  display: inline-block;
+}
+
+body:lang(ta) .families-from,
+body:lang(te) .families-from {
   font-style: normal;
+}
+
+body:lang(ta) .families-label,
+body:lang(te) .families-label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+}
+
+body:lang(ta) .parents,
+body:lang(te) .parents {
+  font-size: 0.98rem;
 }
 
 .hashtag {

@@ -125,25 +125,9 @@
       "additionalProperties": false,
       "properties": {
         "eyebrow": { "$ref": "#/$defs/localizedOptional" },
-        "hosts": {
-          "$ref": "#/$defs/localizedOptional",
-          "description": "the people inviting, shown above the names, like the bride's parents"
-        },
         "invitation": {
           "$ref": "#/$defs/localizedOptional",
-          "description": "the line between the hosts and the names, like \"cordially invite you to the wedding of our daughter\""
-        },
-        "bride_grandparents": {
-          "$ref": "#/$defs/localizedOptional",
-          "description": "a line under the couple's names, above under_names, like \"Granddaughter of ...\""
-        },
-        "under_names": {
-          "$ref": "#/$defs/localizedOptional",
-          "description": "a line under the couple's names, like \"S/o ...\""
-        },
-        "groom_grandparents": {
-          "$ref": "#/$defs/localizedOptional",
-          "description": "a line below under_names, like \"Grandson of ...\""
+          "description": "the opening words above the couple's names, like \"Our families joyfully invite you to the wedding of\""
         },
         "show_schedule": {
           "type": "boolean",
@@ -151,14 +135,38 @@
         },
         "date_label": { "$ref": "#/$defs/localizedOptional" },
         "location": { "$ref": "#/$defs/localizedOptional" },
+        "families_from": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "small heading over both sets of parents at the bottom of the card, like \"With love from\""
+        },
+        "bride_parents": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "the bride's parents, names only, like \"Smt. B. Rajani & Sri B. V. Vijayabhaskar\""
+        },
+        "groom_parents": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "the groom's parents, names only, shown under bride_parents with an \"&\" between them"
+        },
+        "blessings_from": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "small label over the grandparents' lines, like \"With the blessings of\""
+        },
+        "bride_grandparents": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "the bride's grandparents, names only, on their own line above groom_grandparents"
+        },
+        "groom_grandparents": {
+          "$ref": "#/$defs/localizedOptional",
+          "description": "the groom's grandparents, names only, on their own line"
+        },
         "compliments_from": {
           "$ref": "#/$defs/localizedOptional",
-          "description": "closing line at the bottom of the card, like \"With best compliments from\""
+          "description": "small label at the bottom of the card, like \"With best compliments from\""
         },
         "compliments_names": { "$ref": "#/$defs/localizedOptional" },
         "compliments_names_2": {
           "$ref": "#/$defs/localizedOptional",
-          "description": "a second line of names under compliments_names"
+          "description": "more names, shown on the same line as compliments_names after a \"·\""
         }
       }
     },
