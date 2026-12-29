@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Placeholder illustration: sunset at Laguna Beach">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6d9a8"/>
+      <stop offset="0.6" stop-color="#f2b880"/>
+      <stop offset="1" stop-color="#e99a74"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7f8c"/>
+      <stop offset="1" stop-color="#21515e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <circle cx="330" cy="236" r="70" fill="#fbe3a0"/>
+  <circle cx="330" cy="236" r="52" fill="#f8cf6b"/>
+  <path d="M0 190C40 170 70 150 110 160C140 168 150 200 170 236L0 236Z" fill="#9c5a43"/>
+  <path d="M0 210C30 200 60 196 90 206C110 213 120 226 130 236L0 236Z" fill="#7b3f31"/>
+  <path d="M640 170C600 160 560 172 530 196C510 212 500 226 492 236L640 236Z" fill="#8a4c3a"/>
+  <rect y="236" width="640" height="164" fill="url(#sea)"/>
+  <g fill="none" stroke="#fbe3a0" stroke-linecap="round" opacity="0.85">
+    <path d="M270 252h120M290 266h80M305 280h50" stroke-width="4"/>
+  </g>
+  <g fill="none" stroke="#e8f1ee" stroke-width="3" stroke-linecap="round" opacity="0.7">
+    <path d="M20 300c20-10 40-10 60 0s40 10 60 0 40-10 60 0"/>
+    <path d="M420 320c20-10 40-10 60 0s40 10 60 0 40-10 60 0"/>
+    <path d="M140 350c20-10 40-10 60 0s40 10 60 0 40-10 60 0 40-10 60 0"/>
+  </g>
+  <path d="M0 372C120 352 260 360 380 376C480 389 570 384 640 372V400H0Z" fill="#f3dcb5"/>
+  <g fill="#3b2418">
+    <path d="M560 300l4-70 6 0 2 70z" opacity="0.9"/>
+    <path d="M567 232c-20-14-40-12-54-2 18-2 34 2 54 6zM567 232c18-18 40-18 56-8-20-2-36 2-56 12zM567 232c-6-22 4-38 18-46-6 16-10 30-14 46zM567 232c-16-4-30 4-38 18 12-10 24-14 38-14z"/>
+  </g>
+</svg>
