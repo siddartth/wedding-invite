@@ -61,15 +61,19 @@ test('invite-only events are in the page but hidden until their invite code is u
 });
 
 test('hidden events and switched-off sections are left out entirely', () => {
-  const markers = ['id="event-reception"', 'id="story-heading"', 'id="rsvp-form"'];
-  const normal = buildSite().read('index.html');
+  const markers = ['id="event-reception"', 'class="story-window"', 'id="rsvp-form"'];
+  const normal = buildSite(undefined, '', sceneFiles(lagunaScene())).read('index.html');
   for (const marker of markers) assert.ok(normal.includes(marker), `expected ${marker} in the normal page`);
 
-  const page = buildSite((c) => {
-    c.events.items.find((e) => e.id === 'reception').show = false;
-    c.features.story = false;
-    c.features.rsvp = false;
-  }).read('index.html');
+  const page = buildSite(
+    (c) => {
+      c.events.items.find((e) => e.id === 'reception').show = false;
+      c.features.story = false;
+      c.features.rsvp = false;
+    },
+    '',
+    sceneFiles(lagunaScene()),
+  ).read('index.html');
   for (const marker of markers) assert.ok(!page.includes(marker), `${marker} should be left out`);
 });
 
@@ -83,8 +87,10 @@ const sceneFiles = (html, css = '', extra = {}) => ({
   'assets/story/laguna-beach/sky.png': 'stand-in',
   ...extra,
 });
+const bareScenes = (...ids) =>
+  Object.fromEntries(ids.map((id) => [`scenes/${id}/scene.html`, `<div class="scene scene--${id}" data-poster="1" style="--p:1"></div>`]));
 
-test('a chapter with a scene gets a scroll track and the inlined scene; the others keep their still picture', () => {
+test('a chapter with a scene gets a story window with the inlined scene as its backdrop; chapters without one are left out', () => {
   const site = buildSite(
     undefined,
     '',
@@ -97,10 +103,11 @@ test('a chapter with a scene gets a scroll track and the inlined scene; the othe
   assert.match(en, /<script>document\.documentElement\.classList\.add\('js'\)<\/script>/);
   assert.match(
     en,
-    /<li class="story-chapter story-chapter--scene" id="story-laguna-beach" data-story-track>\s*<div class="story-stage">\s*<h3 class="story-title">Where it all began<\/h3>\s*<div class="story-frame" role="img" aria-label="Sunset over the waves at Laguna Beach"><div class="scene scene--laguna-beach" data-poster="0.5" style="--p:0.5">/,
+    /<figure class="story-window" id="story-laguna-beach" data-story-window>\s*<figcaption class="story-caption"><span>Where it all began<\/span><\/figcaption>\s*<div class="story-backdrop">\s*<div class="story-frame" role="img" aria-label="Sunset over the waves at Laguna Beach"><div class="scene scene--laguna-beach" data-poster="0.5" style="--p:0.5">/,
   );
   assert.ok(en.includes('<img class="sky" src="./assets/story/laguna-beach/sky.png" alt="" loading="lazy" decoding="async">'));
-  assert.match(en, /<li class="story-chapter" id="story-auto-journey">[\s\S]*?<div class="story-frame" role="img" aria-label="An auto-rickshaw on the road"><img class="story-still" src="\.\/assets\/story\/auto-journey\.svg" alt=""/);
+  assert.ok(!en.includes('story-auto-journey') && !en.includes('story-chennai-arrival'), 'chapters without a scene should be left out');
+  assert.ok(!/assets\/story\/[\w-]+\.svg/.test(en), 'no still pictures');
 
   const ta = site.read('ta/index.html');
   assert.ok(ta.includes('src="../assets/story/laguna-beach/sky.png"'));
@@ -110,18 +117,31 @@ test('a chapter with a scene gets a scroll track and the inlined scene; the othe
   assert.match(css, /\/\* ---- scene: laguna-beach .*\n\.scene--laguna-beach \.sky \{[^}]*url\(story\/laguna-beach\/sky\.png\)/);
 });
 
-test('a chapter without alt text hides its picture from screen readers; one without a picture shows just its title', () => {
-  const page = buildSite((c) => {
-    c.story.chapters[0].image_alt = allLangs('');
-    c.story.chapters[1].image = '';
-  }).read('index.html');
-  assert.match(page, /<div class="story-frame" aria-hidden="true"><img class="story-still" src="\.\/assets\/story\/laguna-beach\.svg" alt=""/);
-  assert.match(page, /<h3 class="story-title">The auto journey<\/h3>\s*<\/div>/);
+test('a chapter without alt text hides its scene from screen readers', () => {
+  const page = buildSite((c) => (c.story.chapters[0].image_alt = allLangs('')), '', sceneFiles(lagunaScene())).read('index.html');
+  assert.match(page, /<div class="story-frame" aria-hidden="true"><div class="scene scene--laguna-beach"/);
 });
 
-test('a scene can make its scroll track longer with data-track', () => {
+test('a scene can make its story window longer with data-track', () => {
   const page = buildSite(undefined, '', sceneFiles(lagunaScene('', 'data-poster="1" style="--p:1" data-track="2.5"'))).read('index.html');
-  assert.match(page, /<li class="story-chapter story-chapter--scene" id="story-laguna-beach" data-story-track style="--track:2\.5">/);
+  assert.match(page, /<figure class="story-window" id="story-laguna-beach" data-story-window style="--track:2\.5">/);
+});
+
+test('the story has no section of its own: chapters with a scene are spread between the sections, the last leading into the RSVP', () => {
+  const order = (page) =>
+    [...page.matchAll(/<(section|figure) class="([^"]*)"(?: id="([^"]*)")?/g)].map(([, tag, cls, id]) => (tag === 'figure' ? id.replace('story-', '') : cls.split(' ').pop()));
+  const page = buildSite(undefined, '', bareScenes('laguna-beach', 'chennai-arrival')).read('index.html');
+  assert.ok(!page.includes('class="section story"'));
+  assert.deepEqual(order(page), ['hero', 'family', 'countdown', 'laguna-beach', 'events', 'chennai-arrival', 'rsvp']);
+
+  const all = buildSite(undefined, '', bareScenes('laguna-beach', 'auto-journey', 'chennai-arrival')).read('index.html');
+  assert.deepEqual(order(all), ['hero', 'family', 'countdown', 'laguna-beach', 'auto-journey', 'events', 'chennai-arrival', 'rsvp']);
+
+  const noRsvp = buildSite((c) => (c.features.rsvp = false), '', bareScenes('laguna-beach', 'auto-journey', 'chennai-arrival')).read('index.html');
+  assert.deepEqual(order(noRsvp), ['hero', 'family', 'countdown', 'laguna-beach', 'auto-journey', 'chennai-arrival', 'events']);
+
+  const none = buildSite().read('index.html');
+  assert.deepEqual(order(none), ['hero', 'family', 'countdown', 'events', 'rsvp']);
 });
 
 test('scenes and their CSS are left out when the story section is switched off', () => {
