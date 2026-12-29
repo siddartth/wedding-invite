@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { build } from '../scripts/build.mjs';
+import { formatLongDate } from '../src/lib/i18n.mjs';
 import { escapeText, foldLine } from '../src/lib/ics.mjs';
 import { makeSite } from './helpers.mjs';
 
@@ -65,6 +66,76 @@ test('hidden events and switched-off sections are left out entirely', () => {
     c.features.rsvp = false;
   }).read('index.html');
   for (const marker of markers) assert.ok(!page.includes(marker), `${marker} should be left out`);
+});
+
+const allLangs = (en) => ({ en, ta: en, te: en });
+
+test('the invite card shows the hosts, name titles and the line under the names', () => {
+  const page = buildSite((c) => {
+    c.hero.hosts = allLangs('Smt. A & Sri. B');
+    c.hero.invitation = allLangs('cordially invite you to the wedding of our daughter');
+    c.couple.bride_prefix = allLangs('Chi. Sow.');
+    c.hero.under_names = allLangs('S/o Smt. C & Late Sri D');
+    c.hero.compliments_names = allLangs('E & F');
+  }).read('index.html');
+  assert.ok(page.includes('<p class="hosts">Smt. A &amp; Sri. B</p>'));
+  assert.ok(page.includes('<p class="invitation">cordially invite you to the wedding of our daughter</p>'));
+  assert.ok(page.includes('<span class="name"><span class="name-prefix">Chi. Sow.</span> [Bride]</span>'));
+  assert.ok(page.includes('<span class="name">[Groom]</span>'), 'no title when groom_prefix is not set');
+  assert.ok(page.includes('<p class="under-names">S/o Smt. C &amp; Late Sri D</p>'));
+  assert.ok(page.includes('<p class="compliments-names">E &amp; F</p>'));
+  assert.ok(!page.includes('class="compliments-from"'), 'empty lines are left out');
+});
+
+test('the invite card lists each event with its date and time, keeping invite-only events hidden', () => {
+  const page = buildSite((c) => {
+    c.events.items.find((e) => e.id === 'reception').time_label = allLangs('from 6:30 p.m. onwards');
+  }).read('index.html');
+  assert.match(page, /<li class="schedule-item" data-audiences="family" hidden>\s*<p class="schedule-title">Mehendi/);
+  assert.match(
+    page,
+    /<time datetime="2027-02-12T18:30:00\+05:30">Friday, 12th February 2027<\/time><span class="schedule-sep" aria-hidden="true"> \| <\/span><span class="schedule-time">from 6:30 p\.m\. onwards<\/span>/,
+  );
+
+  const noSchedule = buildSite((c) => {
+    c.hero.show_schedule = false;
+  }).read('index.html');
+  assert.ok(!noSchedule.includes('class="schedule"'));
+  assert.ok(noSchedule.includes('<p class="hero-date">Saturday, 13th February 2027</p>'));
+});
+
+test('events at one venue share a single venue block; otherwise each line names its venue', () => {
+  const mixed = buildSite().read('index.html');
+  assert.ok(mixed.includes('class="schedule-venue"'));
+  assert.ok(!mixed.includes('class="hero-venue"'));
+
+  const shared = buildSite((c) => {
+    c.events.items.find((e) => e.id === 'mehendi').show = false;
+  }).read('index.html');
+  assert.ok(!shared.includes('class="schedule-venue"'));
+  assert.match(shared, /<div class="hero-venue">[\s\S]*?<p class="hero-map"><a href="https:\/\/maps\.google\.com/);
+});
+
+test('the garlands motif adds garlands, lamps and a kolam knot; "none" adds no decoration', () => {
+  const garlands = buildSite((c) => {
+    c.theme.motif = 'garlands';
+  }).read('index.html');
+  assert.match(garlands, /<body class="[^"]*\bmotif-garlands\b/);
+  for (const marker of ['class="swag"', 'class="knot"', 'class="lamp lamp-left"', 'class="lamp lamp-right"']) {
+    assert.ok(garlands.includes(marker), marker);
+  }
+
+  const plain = buildSite((c) => {
+    c.theme.motif = 'none';
+  }).read('index.html');
+  assert.doesNotMatch(plain, /<body class="[^"]*\bmotif-/);
+  for (const marker of ['class="swag"', 'class="knot"', 'class="lamp']) assert.ok(!plain.includes(marker), marker);
+});
+
+test('English dates read like a printed invite, with 1st, 2nd, 3rd and 11th–13th', () => {
+  const day = (d) => formatLongDate(`2027-03-${String(d).padStart(2, '0')}T10:00:00+05:30`, 'en', 'Asia/Kolkata');
+  assert.equal(day(16), 'Tuesday, 16th March 2027');
+  assert.deepEqual([1, 2, 3, 11, 12, 13, 21, 22, 23, 31].map((d) => day(d).split(' ')[1]), ['1st', '2nd', '3rd', '11th', '12th', '13th', '21st', '22nd', '23rd', '31st']);
 });
 
 test('writes calendar files per event, an all-events file and one per invite code', () => {

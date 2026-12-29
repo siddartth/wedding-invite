@@ -8,14 +8,14 @@
     "languages": ["en", "ta", "te"],
     "timezone": "Asia/Kolkata",
     "title": {
-      "en": "[Bride] & [Groom] — Wedding Invitation",
-      "ta": "[மணமகள்] & [மணமகன்] — திருமண அழைப்பிதழ்",
-      "te": "[వధువు] & [వరుడు] — వివాహ ఆహ్వానం"
+      "en": "Janavi & Siddartth — Wedding Invitation",
+      "ta": "ஜானவி & சித்தார்த் — திருமண அழைப்பிதழ்",
+      "te": "జానవి & సిద్ధార్థ్ — వివాహ ఆహ్వానం"
     },
     "description": {
-      "en": "Join us in Chennai to celebrate our wedding.",
-      "ta": "எங்கள் திருமணக் கொண்டாட்டத்தில் கலந்துகொள்ள சென்னைக்கு வாருங்கள்.",
-      "te": "మా వివాహ వేడుకలో పాల్గొనడానికి చెన్నైకి రండి."
+      "en": "Reception on 16 March and Muhurtham on 17 March 2027 at SVV Kalyana Mandapam, Chennai.",
+      "ta": "வரவேற்பு மார்ச் 16, முகூர்த்தம் மார்ச் 17, 2027 — எஸ்.வி.வி கல்யாண மண்டபம், சென்னை.",
+      "te": "రిసెప్షన్ మార్చి 16, ముహూర్తం మార్చి 17, 2027 — ఎస్.వి.వి కళ్యాణ మండపం, చెన్నై."
     },
     "og_image": "assets/og-image.png",
     "url": "",
@@ -25,7 +25,7 @@
   "features": {
     "_help": "true = show, false = hide. No quotes around true/false.",
     "blessing": true,
-    "family": true,
+    "family": false,
     "countdown": true,
     "story": true,
     "events": true,
@@ -35,35 +35,65 @@
   },
 
   "theme": {
-    "_help": "Colours are hex codes (pick one at https://htmlcolorcodes.com). motif: \"kolam\" or \"none\".",
-    "primary": "#7b1e2b",
-    "accent": "#c9a227",
-    "background": "#fbf4e6",
-    "surface": "#fffbf3",
-    "text": "#3b2418",
-    "motif": "kolam"
+    "_help": "Colours are hex codes (pick one at https://htmlcolorcodes.com). primary = headings and buttons (maroon), accent = gold for names, dividers and kolam, background = page paper, surface = cards, text = body text. motif: \"garlands\" (flower garlands, brass lamps and kolam, like the printed invite), \"kolam\" (kolam knots only) or \"none\" (plain).",
+    "primary": "#7a1f2b",
+    "accent": "#b98a2e",
+    "background": "#fbf5e8",
+    "surface": "#fffaf0",
+    "text": "#2f2620",
+    "motif": "garlands"
   },
 
   "couple": {
-    "_help": "order: \"bride_first\" or \"groom_first\". monogram: leave \"\" to use the first letters of the English names. illustration: \"\" shows the monogram; or a file like assets/couple.png, or an https:// link.",
+    "_help": "order: \"bride_first\" or \"groom_first\". bride/groom: just the names (also used in the page title and footer). *_prefix: the small title shown before each name on the invite card, like \"Chi. Sow.\" (\"\" for none). hashtag: \"\" hides it. monogram: leave \"\" to use the first letters of the English names. illustration: \"\" shows the monogram; or a file like assets/couple.webp (a transparent background looks best), or an https:// link.",
+    "_review": "Tamil and Telugu names and titles are drafts — please have a native speaker check them. Telugu cards often write the bride's title as \"చి.ల.సౌ.\"",
     "order": "bride_first",
-    "bride": { "en": "[Bride]", "ta": "[மணமகள்]", "te": "[వధువు]" },
-    "groom": { "en": "[Groom]", "ta": "[மணமகன்]", "te": "[వరుడు]" },
+    "bride": { "en": "Janavi", "ta": "ஜானவி", "te": "జానవి" },
+    "groom": { "en": "Siddartth", "ta": "சித்தார்த்", "te": "సిద్ధార్థ్" },
+    "bride_prefix": { "en": "Chi. Sow.", "ta": "சி. சௌ.", "te": "చి. సౌ." },
+    "groom_prefix": { "en": "Chi.", "ta": "சி.", "te": "చి." },
     "hashtag": "#[BrideWedsGroom]",
     "monogram": "",
-    "illustration": "",
+    "illustration": "assets/couple.webp",
     "illustration_alt": {
-      "en": "Illustration of the couple",
-      "ta": "மணமக்களின் ஓவியம்",
-      "te": "వధూవరుల చిత్రం"
+      "en": "Illustration of Janavi and Siddartth in traditional wedding clothes",
+      "ta": "பாரம்பரிய திருமண உடையில் ஜானவி மற்றும் சித்தார்த்தின் ஓவியம்",
+      "te": "సాంప్రదాయ పెళ్లి దుస్తుల్లో జానవి, సిద్ధార్థ్‌ల చిత్రం"
     }
   },
 
   "hero": {
-    "_help": "date_label: leave \"\" to show the wedding date automatically (from the countdown event).",
-    "eyebrow": { "en": "Wedding Invitation", "ta": "திருமண அழைப்பிதழ்", "te": "వివాహ ఆహ్వానం" },
+    "_help": "The invite card at the top, in this order: hosts, invitation, the couple's names, under_names, then the schedule (every shown event with its date and time, and the venue) and the compliments lines. Any line set to \"\" is left out. eyebrow: an optional small heading above the hosts. show_schedule: false replaces the schedule with date_label (\"\" = the countdown event's date) and location.",
+    "_review": "Tamil and Telugu lines are drafts — please have a native speaker check them.",
+    "eyebrow": { "en": "", "ta": "", "te": "" },
+    "hosts": {
+      "en": "Smt. B. Rajani & Sri. B. V. Vijayabhaskar",
+      "ta": "திருமதி பி. ரஜனி & திரு. பி. வி. விஜயபாஸ்கர்",
+      "te": "శ్రీమతి బి. రజని & శ్రీ బి. వి. విజయభాస్కర్"
+    },
+    "invitation": {
+      "en": "cordially invite you to the wedding of our daughter",
+      "ta": "எங்கள் அன்பு மகளின் திருமணத்திற்குத் தங்களை அன்புடன் அழைக்கிறோம்",
+      "te": "మా కుమార్తె వివాహానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము"
+    },
+    "under_names": {
+      "en": "S/o Smt. Vimal Vasantha Prabhu & Late Sri V. Vasantha Prabhu",
+      "ta": "திருமதி விமல் வசந்த பிரபு & அமரர் திரு. வி. வசந்த பிரபு அவர்களின் அன்பு மகன்",
+      "te": "శ్రీమతి విమల్ వసంత ప్రభు & కీ.శే. శ్రీ వి. వసంత ప్రభు గార్ల కుమారుడు"
+    },
+    "show_schedule": true,
     "date_label": { "en": "", "ta": "", "te": "" },
-    "location": { "en": "Chennai", "ta": "சென்னை", "te": "చెన్నై" }
+    "location": { "en": "Chennai", "ta": "சென்னை", "te": "చెన్నై" },
+    "compliments_from": {
+      "en": "With best compliments from",
+      "ta": "நல்வாழ்த்துக்களுடன்",
+      "te": "శుభాకాంక్షలతో"
+    },
+    "compliments_names": {
+      "en": "Chandana & Abishek",
+      "ta": "சந்தனா & அபிஷேக்",
+      "te": "చందన & అభిషేక్"
+    }
   },
 
   "blessing": {
@@ -85,19 +115,15 @@
       "te": "పెద్దల ఆశీస్సులతో జరగనున్న వివాహ వేడుకకు మిమ్మల్ని, మీ కుటుంబాన్ని సాదరంగా ఆహ్వానిస్తున్నాము"
     },
     "bride_parents_line": {
-      "en": "Daughter of [Bride's parents' names]",
-      "ta": "[மணமகளின் பெற்றோர் பெயர்கள்] அவர்களின் அன்பு மகள்",
-      "te": "[వధువు తల్లిదండ్రుల పేర్లు] గారి కుమార్తె"
+      "en": "Daughter of Smt. B. Rajani & Sri. B. V. Vijayabhaskar",
+      "ta": "திருமதி பி. ரஜனி & திரு. பி. வி. விஜயபாஸ்கர் அவர்களின் அன்பு மகள்",
+      "te": "శ్రీమతి బి. రజని & శ్రీ బి. వి. విజయభాస్కర్ గార్ల కుమార్తె"
     },
-    "bride_extra_line": {
-      "en": "Granddaughter of [Bride's grandparents' names]",
-      "ta": "[மணமகளின் தாத்தா பாட்டி பெயர்கள்] அவர்களின் பேத்தி",
-      "te": "[వధువు తాతయ్య నానమ్మల పేర్లు] గారి మనుమరాలు"
-    },
+    "bride_extra_line": { "en": "", "ta": "", "te": "" },
     "groom_parents_line": {
-      "en": "Son of [Groom's parents' names]",
-      "ta": "[மணமகனின் பெற்றோர் பெயர்கள்] அவர்களின் அன்பு மகன்",
-      "te": "[వరుడి తల్లిదండ్రుల పేర్లు] గారి కుమారుడు"
+      "en": "Son of Smt. Vimal Vasantha Prabhu & Late Sri V. Vasantha Prabhu",
+      "ta": "திருமதி விமல் வசந்த பிரபு & அமரர் திரு. வி. வசந்த பிரபு அவர்களின் அன்பு மகன்",
+      "te": "శ్రీమతి విమల్ వసంత ప్రభు & కీ.శే. శ్రీ వి. వసంత ప్రభు గార్ల కుమారుడు"
     },
     "groom_extra_line": { "en": "", "ta": "", "te": "" },
     "closing": {
@@ -192,22 +218,23 @@
   "venues": {
     "_help": "Each venue has an id (like \"main-hall\") that events point to. map_url: open the place in Google Maps → Share → Copy link. Do NOT put a private home address here.",
     "main-hall": {
+      "_note": "map_url is a Google Maps search for the address. Please open it once to check it finds the right hall; if not, replace it with the hall's own Share link.",
       "name": {
-        "en": "[Kalyana Mandapam name]",
-        "ta": "[கல்யாண மண்டபத்தின் பெயர்]",
-        "te": "[కళ్యాణ మండపం పేరు]"
+        "en": "SVV Kalyana Mandapam",
+        "ta": "எஸ்.வி.வி கல்யாண மண்டபம்",
+        "te": "ఎస్.వి.వి కళ్యాణ మండపం"
       },
       "address": {
-        "en": "[Street, Area], Chennai",
-        "ta": "[தெரு, பகுதி], சென்னை",
-        "te": "[వీధి, ప్రాంతం], చెన్నై"
+        "en": "107/2A1, Poonamallee High Road, Chennai - 600056",
+        "ta": "107/2A1, Poonamallee High Road, Chennai - 600056",
+        "te": "107/2A1, Poonamallee High Road, Chennai - 600056"
       },
       "landmark": {
-        "en": "[Near a well-known landmark]",
-        "ta": "[அருகிலுள்ள அடையாளம்]",
-        "te": "[సమీపంలోని గుర్తు]"
+        "en": "Near Saveetha Dental College",
+        "ta": "சவீதா பல் மருத்துவக் கல்லூரி அருகில்",
+        "te": "సవీత డెంటల్ కాలేజ్ దగ్గర"
       },
-      "map_url": "https://maps.google.com/?q=Chennai"
+      "map_url": "https://www.google.com/maps/search/?api=1&query=SVV%20Kalyana%20Mandapam%2C%20107%2F2A1%2C%20Poonamallee%20High%20Road%2C%20Chennai%20600056"
     },
     "mehendi-venue": {
       "name": {
@@ -227,7 +254,7 @@
     "items": [
       {
         "id": "mehendi",
-        "show": true,
+        "show": false,
         "audiences": ["family"],
         "title": { "en": "Mehendi & Sangeet", "ta": "மெஹந்தி & சங்கீத்", "te": "మెహందీ & సంగీత్" },
         "description": {
@@ -250,8 +277,14 @@
           "ta": "குடும்பத்தினர் மற்றும் நண்பர்களுடன் விருந்து மற்றும் கொண்டாட்டம்.",
           "te": "కుటుంబ సభ్యులు, స్నేహితులతో విందు మరియు వేడుక."
         },
-        "start": "2027-02-12T18:30:00+05:30",
-        "end": "2027-02-12T22:00:00+05:30",
+        "_note": "The printed invite says \"from 6:30 p.m. onwards\" with no end time, so the page shows time_label. The 9:30 p.m. end is an assumption used only for calendar files — change it if you know the real end.",
+        "start": "2027-03-16T18:30:00+05:30",
+        "end": "2027-03-16T21:30:00+05:30",
+        "time_label": {
+          "en": "from 6:30 p.m. onwards",
+          "ta": "மாலை 6:30 மணி முதல்",
+          "te": "సాయంత్రం 6:30 నుండి"
+        },
         "venue": "main-hall",
         "dress_code": { "en": "", "ta": "", "te": "" }
       },
@@ -259,22 +292,18 @@
         "id": "muhurtham",
         "show": true,
         "audiences": [],
-        "title": {
-          "en": "Muhurtham (Wedding Ceremony)",
-          "ta": "முகூர்த்தம் (திருமணம்)",
-          "te": "ముహూర్తం (వివాహ వేడుక)"
-        },
+        "title": { "en": "Muhurtham", "ta": "முகூர்த்தம்", "te": "ముహూర్తం" },
         "description": {
           "en": "Please arrive a little early so you are seated before the muhurtham.",
           "ta": "முகூர்த்தத்திற்கு முன் அமர சற்று முன்னதாக வருகை தரவும்.",
           "te": "ముహూర్తానికి ముందే కూర్చోవడానికి దయచేసి కొంచెం ముందుగా రండి."
         },
-        "start": "2027-02-13T09:30:00+05:30",
-        "end": "2027-02-13T10:30:00+05:30",
+        "start": "2027-03-17T09:30:00+05:30",
+        "end": "2027-03-17T10:30:00+05:30",
         "time_label": {
-          "en": "Muhurtham: 9:30 AM – 10:30 AM",
-          "ta": "முகூர்த்தம்: காலை 9:30 – 10:30",
-          "te": "ముహూర్తం: ఉదయం 9:30 – 10:30"
+          "en": "9:30 a.m. – 10:30 a.m.",
+          "ta": "காலை 9:30 – 10:30",
+          "te": "ఉదయం 9:30 – 10:30"
         },
         "venue": "main-hall",
         "dress_code": { "en": "Traditional attire", "ta": "பாரம்பரிய உடை", "te": "సాంప్రదాయ దుస్తులు" }

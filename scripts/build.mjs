@@ -13,9 +13,10 @@ const FONTS = [
   ['noto-sans', ['latin-400', 'latin-600', 'latin-ext-400', 'latin-ext-600']],
   ['noto-sans-tamil', ['tamil-400', 'tamil-600']],
   ['noto-sans-telugu', ['telugu-400', 'telugu-600']],
-  ['noto-serif-tamil', ['tamil-600']],
-  ['noto-serif-telugu', ['telugu-600']],
-  ['cormorant-garamond', ['latin-600', 'latin-700', 'latin-ext-600', 'latin-ext-700']],
+  ['noto-serif-tamil', ['tamil-400', 'tamil-600']],
+  ['noto-serif-telugu', ['telugu-400', 'telugu-600']],
+  ['eb-garamond', ['latin-400', 'latin-400-italic', 'latin-600', 'latin-ext-400', 'latin-ext-400-italic', 'latin-ext-600']],
+  ['great-vibes', ['latin-400', 'latin-ext-400']],
 ];
 
 // Precompute "add all events" calendars for every combination of invite codes, up to this many codes.

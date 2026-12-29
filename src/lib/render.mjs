@@ -92,6 +92,15 @@ function para(text, className) {
 
 const divider = () => html`<div class="divider" aria-hidden="true"></div>`;
 
+/** The date and time of an event for display: { date, time }; date is empty when it spans several days. */
+function eventWhen(event, { lang, tz, L }) {
+  const multiDay = spansDays(event.start, event.end, tz);
+  return {
+    date: multiDay ? '' : formatLongDate(event.start, lang, tz),
+    time: L(event.time_label) || (multiDay ? formatDateTimeRange(event.start, event.end, lang, tz) : formatTimeRange(event.start, event.end, lang, tz)),
+  };
+}
+
 // --------------------------------------------------------------- page render
 
 /**
@@ -159,7 +168,7 @@ ${features.music && config.music.url ? html`<audio id="music" src="${href(config
 <html lang="${lang}">
 <head>${head}
 </head>
-<body class="lang-${lang}${theme.motif === 'kolam' ? ' motif-kolam' : ''}">${body}
+<body class="lang-${lang}${theme.motif && theme.motif !== 'none' ? ` motif-${theme.motif}` : ''}">${body}
 </body>
 </html>
 `.replace(/\n{3,}/g, '\n\n');
@@ -189,27 +198,84 @@ function renderTopbar({ config, lang, href, L }) {
 </header>`;
 }
 
-function renderHero({ config, lang, tz, href, L }, countdownEvent) {
-  const { couple, hero, features } = config;
+function renderHero(ctx, countdownEvent) {
+  const { config, lang, tz, href, L } = ctx;
+  const { couple, hero, features, venues, ui, theme } = config;
   const [first, second] = coupleOrder(config);
+  const schedule = hero.show_schedule === false ? [] : visibleEvents(config);
+  const sharedVenue = schedule.length && schedule.every((e) => e.venue === schedule[0].venue) ? venues[schedule[0].venue] : null;
   const dateLabel = L(hero.date_label) || (countdownEvent ? formatLongDate(countdownEvent.start, lang, tz) : '');
+  const garlands = theme.motif === 'garlands';
+  const knot = garlands || theme.motif === 'kolam';
+
+  const name = (who) => {
+    const prefix = L(couple[`${who}_prefix`]);
+    return html`<span class="name">${prefix ? html`<span class="name-prefix">${prefix}</span> ` : ''}${L(couple[who])}</span>`;
+  };
+
+  const scheduleList = html`
+    <ul class="schedule">
+      ${schedule.map((event) => {
+        const { date, time } = eventWhen(event, ctx);
+        return html`
+      <li class="schedule-item"${audienceAttrs(event)}>
+        <p class="schedule-title">${L(event.title)}</p>
+        <p class="schedule-when">${date ? html`<time datetime="${event.start}">${date}</time><span class="schedule-sep" aria-hidden="true"> | </span>` : ''}<span class="schedule-time">${time}</span></p>
+        ${sharedVenue ? '' : html`<p class="schedule-venue">${venueText(venues[event.venue], lang)}</p>`}
+      </li>`;
+      })}
+    </ul>`;
+
+  const venueBlock = sharedVenue
+    ? html`
+    <div class="hero-venue">
+      <p class="hero-venue-label">${L(ui.venue)}</p>
+      <p class="hero-venue-name">${L(sharedVenue.name)}</p>
+      ${L(sharedVenue.address) ? html`<p>${L(sharedVenue.address)}</p>` : ''}
+      ${L(sharedVenue.landmark) ? html`<p>(${L(sharedVenue.landmark)})</p>` : ''}
+      ${sharedVenue.map_url ? html`<p class="hero-map"><a href="${sharedVenue.map_url}" target="_blank" rel="noopener">${L(ui.open_in_maps)}</a></p>` : ''}
+    </div>`
+    : '';
+
+  const compliments = L(hero.compliments_from) || L(hero.compliments_names)
+    ? html`
+    <div class="compliments">
+      ${L(hero.compliments_from) ? html`<p class="compliments-from">${L(hero.compliments_from)}</p>` : ''}
+      ${L(hero.compliments_names) ? html`<p class="compliments-names">${L(hero.compliments_names)}</p>` : ''}
+    </div>`
+    : '';
+
+  const portrait = couple.illustration
+    ? html`<img class="couple-illustration" src="${href(couple.illustration)}" alt="${L(couple.illustration_alt)}" decoding="async">`
+    : html`<div class="monogram" aria-hidden="true"><span>${monogramOf(config)}</span></div>`;
+
   return html`
 <section class="hero" aria-labelledby="couple-names">
+  ${garlands ? html`<div class="swag" aria-hidden="true"></div>` : ''}
   <div class="hero-frame">
+    ${knot ? html`<div class="knot" aria-hidden="true"></div>` : ''}
     ${features.blessing && L(config.blessing) ? html`<p class="blessing">${L(config.blessing)}</p>` : ''}
     ${L(hero.eyebrow) ? html`<p class="eyebrow">${L(hero.eyebrow)}</p>` : ''}
-    ${couple.illustration
-      ? html`<img class="couple-illustration" src="${href(couple.illustration)}" alt="${L(couple.illustration_alt)}" width="320" height="320" decoding="async">`
-      : html`<div class="monogram" aria-hidden="true"><span>${monogramOf(config)}</span></div>`}
+    ${L(hero.hosts) ? html`<p class="hosts">${L(hero.hosts)}</p>` : ''}
+    ${L(hero.invitation) ? html`<p class="invitation">${L(hero.invitation)}</p>` : ''}
     <h1 id="couple-names" class="couple-names">
-      <span class="name">${L(couple[first])}</span>
+      ${name(first)}
       <span class="amp" aria-hidden="true">&amp;</span><span class="visually-hidden"> &amp; </span>
-      <span class="name">${L(couple[second])}</span>
+      ${name(second)}
     </h1>
+    ${L(hero.under_names) ? html`<p class="under-names">${L(hero.under_names)}</p>` : ''}
     ${divider()}
-    ${dateLabel ? html`<p class="hero-date">${dateLabel}</p>` : ''}
-    ${L(hero.location) ? html`<p class="hero-location">${L(hero.location)}</p>` : ''}
+    ${schedule.length
+      ? html`${scheduleList}${venueBlock ? html`${divider()}${venueBlock}` : ''}`
+      : html`${dateLabel ? html`<p class="hero-date">${dateLabel}</p>` : ''}
+    ${L(hero.location) ? html`<p class="hero-location">${L(hero.location)}</p>` : ''}`}
+    ${compliments}
     ${couple.hashtag ? html`<p class="hashtag">${couple.hashtag}</p>` : ''}
+  </div>
+  <div class="hero-foot">
+    ${garlands ? html`<span class="lamp lamp-left" aria-hidden="true"></span>` : ''}
+    ${portrait}
+    ${garlands ? html`<span class="lamp lamp-right" aria-hidden="true"></span>` : ''}
   </div>
 </section>`;
 }
@@ -272,7 +338,8 @@ function renderStory({ config, href, L }) {
 </section>`;
 }
 
-function renderEvents({ config, lang, tz, href, L }, events) {
+function renderEvents(ctx, events) {
+  const { config, lang, tz, href, L } = ctx;
   const { ui, venues } = config;
   const publicCount = events.filter((e) => !(e.audiences ?? []).length).length;
   return html`
@@ -281,8 +348,7 @@ function renderEvents({ config, lang, tz, href, L }, events) {
   <div class="event-list">
     ${events.map((event) => {
       const venue = venues[event.venue];
-      const multiDay = spansDays(event.start, event.end, tz);
-      const when = L(event.time_label) || (multiDay ? formatDateTimeRange(event.start, event.end, lang, tz) : formatTimeRange(event.start, event.end, lang, tz));
+      const { date, time } = eventWhen(event, ctx);
       const gcal = googleCalendarUrl({
         title: L(event.title),
         start: event.start,
@@ -294,7 +360,7 @@ function renderEvents({ config, lang, tz, href, L }, events) {
       return html`
     <article class="event" id="event-${event.id}"${audienceAttrs(event)}>
       <h3>${L(event.title)}</h3>
-      <p class="event-when">${multiDay ? '' : html`<time datetime="${event.start}">${formatLongDate(event.start, lang, tz)}</time><br>`}<span class="event-time">${when}</span></p>
+      <p class="event-when">${date ? html`<time datetime="${event.start}">${date}</time><br>` : ''}<span class="event-time">${time}</span></p>
       ${L(event.description) ? para(L(event.description), 'event-description') : ''}
       <dl class="event-details">
         <div><dt>${L(ui.venue)}</dt><dd><strong>${L(venue.name)}</strong>${L(venue.address) ? html`<br>${L(venue.address)}` : ''}</dd></div>
