@@ -6,8 +6,8 @@
 
    Timeline
      0    → .12  close on the two of them at dusk
-     .10  → .36  the string lights switch on, bulb by bulb
-     .10  → .46  twilight fades to night
+     .05  → .34  the string lights switch on, bulb by bulb
+     .05  → .46  twilight fades to night
      .12  → .40  the view tilts up the sky          .22 → .50  stars come out
      .40  → .58  zoom in on Orion                    .44 → .62  its stars brighten in turn
      .62  → .83  Orion's lines are drawn
@@ -63,7 +63,7 @@
 
 /* Twilight sky (painted only where the painting is sky) — gone once night falls. */
 .scene--laguna-beach .lb-dusk {
-  opacity: calc(1 - clamp(0, (var(--p) - 0.1) / 0.36, 1));
+  opacity: calc(1 - clamp(0, (var(--p) - 0.05) / 0.41, 1));
 }
 
 .scene--laguna-beach .lb-cam > .lb-stars {
@@ -156,11 +156,11 @@
     linear-gradient(to right, transparent 6%, rgb(255 255 255 / 0.75) 50%, transparent 94%) center / 100% 6% no-repeat,
     linear-gradient(to bottom, transparent 6%, rgb(255 255 255 / 0.75) 50%, transparent 94%) center / 6% 100% no-repeat;
   opacity: 0.6;
-  animation: lb-twinkle var(--tw) ease-in-out var(--tw-delay) infinite alternate;
+  animation: laguna-beach-twinkle var(--tw) ease-in-out var(--tw-delay) infinite alternate;
   will-change: transform, opacity;
 }
 
-@keyframes lb-twinkle {
+@keyframes laguna-beach-twinkle {
   from { opacity: 0.1; transform: scale(0.55); }
   to { opacity: 0.95; transform: scale(1.05) rotate(10deg); }
 }
@@ -173,7 +173,7 @@
   inset: 0;
   background: linear-gradient(to top, rgb(255 176 120 / 0.24), rgb(255 168 120 / 0.1) 40%, rgb(255 168 120 / 0) 62%);
   mix-blend-mode: screen;
-  opacity: calc(1 - clamp(0, (var(--p) - 0.1) / 0.36, 1));
+  opacity: calc(1 - clamp(0, (var(--p) - 0.05) / 0.41, 1));
   pointer-events: none;
 }
 
