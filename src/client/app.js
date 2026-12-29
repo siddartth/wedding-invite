@@ -63,6 +63,149 @@
     });
   }
 
+  // -------------------------------------------------------------- language pill
+  // The glossy gem slides to the chosen language, then the page changes. The guest's place is kept:
+  // the section they were reading, and how far into it, is handed to the next page. A section is used
+  // rather than a pixel offset because the Tamil and Telugu pages are taller than the English one.
+  var PLACE_KEY = 'invite-lang-place';
+
+  var session = function () {
+    try {
+      return window.sessionStorage;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  var pageSections = function () {
+    return Array.prototype.filter.call(document.querySelectorAll('main > section, body > footer'), function (el) {
+      return el.offsetHeight > 0;
+    });
+  };
+
+  var rememberPlace = function (link) {
+    var store = session();
+    if (!store || window.pageYOffset < 1) return;
+    var list = pageSections();
+    var index = -1;
+    for (var i = 0; i < list.length && list[i].getBoundingClientRect().top <= 0; i++) index = i;
+    if (index < 0) return;
+    var box = list[index].getBoundingClientRect();
+    try {
+      store.setItem(PLACE_KEY, JSON.stringify({ to: link.pathname, section: index, ratio: -box.top / box.height, at: Date.now() }));
+    } catch (e) {
+      // private mode or storage full: just open the new page at the top
+    }
+  };
+
+  var restorePlace = function () {
+    var store = session();
+    var saved = null;
+    if (!store) return;
+    try {
+      saved = JSON.parse(store.getItem(PLACE_KEY) || 'null');
+      store.removeItem(PLACE_KEY);
+    } catch (e) {
+      return;
+    }
+    if (!saved || saved.to !== window.location.pathname || !(Date.now() - saved.at < 15000)) return;
+    var root = document.documentElement;
+    var jump = function () {
+      var section = pageSections()[saved.section];
+      if (!section) return window.pageYOffset;
+      var ratio = Math.min(Math.max(Number(saved.ratio) || 0, 0), 1);
+      var y = section.getBoundingClientRect().top + window.pageYOffset + ratio * section.offsetHeight;
+      var smooth = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, Math.round(y));
+      root.style.scrollBehavior = smooth;
+      return window.pageYOffset;
+    };
+    var placed = jump();
+    // Web fonts and the portrait can still move things; follow them unless the guest has scrolled.
+    var follow = function () {
+      if (Math.abs(window.pageYOffset - placed) < 2) placed = jump();
+    };
+    if (document.readyState !== 'complete') window.addEventListener('load', follow);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(follow);
+  };
+  // After the rest of this script has shown or hidden its sections (countdown, RSVP form).
+  setTimeout(restorePlace, 0);
+
+  var langNav = document.querySelector('.lang-switch');
+  if (langNav) {
+    var thumb = document.createElement('span');
+    thumb.className = 'lang-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    langNav.insertBefore(thumb, langNav.firstChild);
+    var pageLink = langNav.querySelector('[aria-current="page"]');
+    var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var leaving = null;
+
+    var markCurrent = function (link) {
+      each('[data-lang-link]', function (a) {
+        if (a === link) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      }, langNav);
+    };
+
+    var placeThumb = function () {
+      var current = langNav.querySelector('[aria-current="page"]');
+      if (!current || !current.offsetWidth) return;
+      thumb.style.width = current.offsetWidth + 'px';
+      thumb.style.transform = 'translateX(' + current.offsetLeft + 'px)';
+      langNav.classList.add('has-thumb');
+    };
+
+    // Put the gem in place without sliding it (first paint, resizes, coming back to the page).
+    var settleThumb = function () {
+      langNav.classList.remove('is-ready');
+      placeThumb();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          langNav.classList.add('is-ready');
+        });
+      });
+    };
+
+    // Until the web fonts are in, the link widths can still change: the current link keeps the gem.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(settleThumb);
+    else settleThumb();
+    window.addEventListener('load', settleThumb);
+    window.addEventListener('resize', settleThumb);
+
+    langNav.addEventListener('click', function (event) {
+      var link = event.target.closest ? event.target.closest('[data-lang-link]') : null;
+      if (!link || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      clearTimeout(leaving);
+      leaving = null;
+      if (link === pageLink) {
+        event.preventDefault();
+        markCurrent(pageLink);
+        placeThumb();
+        return;
+      }
+      rememberPlace(link);
+      if (reducedMotion && reducedMotion.matches) return;
+      event.preventDefault();
+      markCurrent(link);
+      placeThumb();
+      leaving = setTimeout(function () {
+        window.location.href = link.href;
+      }, 340);
+    });
+
+    // The Back button can show this page from memory with the gem still on the language left for.
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      clearTimeout(leaving);
+      leaving = null;
+      markCurrent(pageLink);
+      settleThumb();
+    });
+  }
+
   // ------------------------------------------------------------------ countdown
   var countdown = document.getElementById('countdown');
   if (countdown) {

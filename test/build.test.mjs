@@ -116,6 +116,44 @@ test('events at one venue share a single venue block; otherwise each line names 
   assert.match(shared, /<div class="hero-venue">[\s\S]*?<p class="hero-map"><a href="https:\/\/maps\.google\.com/);
 });
 
+test('the language pill is plain links that mark only the current language, so it works without JavaScript', () => {
+  const { read } = buildSite();
+  for (const [file, lang] of [['index.html', 'en'], ['ta/index.html', 'ta'], ['te/index.html', 'te']]) {
+    const nav = read(file).match(/<nav class="lang-switch" aria-label="[^"]+">([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(nav, file);
+    const links = [...nav.matchAll(/<a ([^>]*)>/g)].map((m) => m[1]);
+    assert.equal(links.length, 3, file);
+    for (const [i, l] of ['en', 'ta', 'te'].entries()) {
+      assert.match(links[i], new RegExp(`lang="${l}" hreflang="${l}"`), `${file} ${l}`);
+      assert.equal(links[i].includes('aria-current="page"'), l === lang, `${file} ${l}`);
+    }
+    assert.ok(!nav.includes('lang-thumb'), `${file}: the sliding gem is added by JavaScript`);
+  }
+});
+
+test('the top bar holds the pill and the music button, or just the music button when the switcher is off', () => {
+  const withMusic = (c) => {
+    c.features.music = true;
+    c.music.url = 'assets/music.mp3';
+  };
+  const both = buildSite(withMusic).read('index.html');
+  assert.match(both, /<header class="topbar topbar-with-music">\s*<nav class="lang-switch"/);
+  assert.match(both, /<button type="button" class="music-toggle"/);
+
+  const musicOnly = buildSite((c) => {
+    withMusic(c);
+    c.features.language_switcher = false;
+  }).read('index.html');
+  assert.match(musicOnly, /<header class="topbar topbar-music-only">/);
+  assert.ok(!musicOnly.includes('class="lang-switch"'));
+
+  const neither = buildSite((c) => {
+    c.features.music = false;
+    c.features.language_switcher = false;
+  }).read('index.html');
+  assert.ok(!neither.includes('class="topbar'));
+});
+
 test('the garlands motif adds garlands, lamps and a kolam knot; "none" adds no decoration', () => {
   const garlands = buildSite((c) => {
     c.theme.motif = 'garlands';

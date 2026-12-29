@@ -179,8 +179,9 @@ function renderTopbar({ config, lang, href, L }) {
   const switcher = features.language_switcher && site.languages.length > 1;
   const musicOn = features.music && music.url;
   if (!switcher && !musicOn) return '';
+  const layout = !switcher ? ' topbar-music-only' : musicOn ? ' topbar-with-music' : '';
   return html`
-<header class="topbar">
+<header class="topbar${layout}">
   ${switcher
     ? html`<nav class="lang-switch" aria-label="${L(config.ui.language)}">
     ${site.languages.map((l) =>
@@ -189,7 +190,7 @@ function renderTopbar({ config, lang, href, L }) {
         : html`<a href="${href(pagePath(l, config))}" lang="${l}" hreflang="${l}" data-lang-link>${LANGUAGE_NAMES[l]}</a>`,
     )}
   </nav>`
-    : html`<span></span>`}
+    : ''}
   ${musicOn
     ? html`<button type="button" class="music-toggle" id="music-toggle" aria-pressed="false" hidden>
     <span class="music-icon" aria-hidden="true"></span><span class="music-label">${L(config.ui.play_music)}</span>
