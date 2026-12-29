@@ -336,8 +336,9 @@ function renderChapter(chapter, { href, L, scene }) {
   let picture = '';
   if (scene) picture = raw(localizeSceneHtml(scene.html, href('assets/')));
   else if (chapter.image) picture = html`<img class="story-still" src="${href(chapter.image)}" alt="" loading="lazy" decoding="async">`;
+  const track = scene ? (scene.track ? raw(` data-story-track style="--track:${scene.track}"`) : raw(' data-story-track')) : '';
   return html`
-    <li class="story-chapter${scene ? ' story-chapter--scene' : ''}" id="story-${chapter.id}"${scene ? raw(' data-story-track') : ''}>
+    <li class="story-chapter${scene ? ' story-chapter--scene' : ''}" id="story-${chapter.id}"${track}>
       <div class="story-stage">
         <h3 class="story-title">${L(chapter.title)}</h3>
         ${picture ? html`<div class="story-frame"${label}>${picture}</div>` : ''}

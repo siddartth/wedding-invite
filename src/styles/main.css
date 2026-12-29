@@ -1002,10 +1002,10 @@ body:lang(te) .story-title {
 }
 
 /* The stage pins centred in the space below the floating pill. app.js measures its height into
-   --stage-h; until then it pins just below the pill. */
+   --stage-h; until then it pins just below the pill. A scene's data-track sets --track (screens). */
 @media (prefers-reduced-motion: no-preference) {
   .js .story-chapter--scene {
-    height: 200vh;
+    height: calc(var(--track, 2) * 100vh);
   }
 
   .js .story-chapter--scene .story-stage {
