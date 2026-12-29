@@ -1,0 +1,240 @@
+/*
+ * Chapter 3 · Arriving in Chennai — the gopuram, from sketch to colour.
+ *
+ * Everything is driven by --p (0 → 1) on the root:
+ *   0.00–0.62  the camera tilts up from the doorway to the kalasams (zoomed in)
+ *   0.02–0.60  colour washes up the picture from the kolam to the kalasams
+ *   0.62–0.88  the camera pulls back to the whole gopuram
+ *   0.72–0.90  the couple appear on the kolam; petals start to fall
+ * Poster (--p: 1) is the full gopuram in colour with the couple.
+ *
+ * The camera layer is sized at the deepest zoom (1.6×) and only ever scaled
+ * down, so it stays sharp. The colour wash is a static soft mask that slides
+ * up while its image slides down by the same amount: transforms only.
+ */
+
+.scene--chennai-arrival {
+  /* camera timing */
+  --ca-p: clamp(0, var(--p, 1), 1);
+  --ca-tilt-t: clamp(0, var(--ca-p) / 0.62, 1);
+  --ca-tilt: calc(var(--ca-tilt-t) * var(--ca-tilt-t) * (3 - 2 * var(--ca-tilt-t)));
+  --ca-pull-t: clamp(0, (var(--ca-p) - 0.62) / 0.26, 1);
+  --ca-pull: calc(var(--ca-pull-t) * var(--ca-pull-t) * (3 - 2 * var(--ca-pull-t)));
+  /* zoom (1.6 → 1) and the picture's vertical focus point (0 = top, 1 = bottom) */
+  --ca-z: calc(1.6 - 0.6 * var(--ca-pull));
+  --ca-fy: calc(0.7 - 0.4 * var(--ca-tilt) + 0.2 * var(--ca-pull));
+  /* other beats */
+  --ca-fill: clamp(0, (var(--ca-p) - 0.02) / 0.58, 1);
+  --ca-dawn: calc(1 - clamp(0, var(--ca-p) / 0.55, 1));
+  --ca-sun: clamp(0, (var(--ca-p) - 0.45) / 0.4, 1);
+  --ca-glint: clamp(0, (var(--ca-p) - 0.54) / 0.1, 1);
+  --ca-couple: clamp(0, (var(--ca-p) - 0.72) / 0.18, 1);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  contain: paint;
+  background: #f3ead6;
+}
+
+.scene--chennai-arrival img {
+  display: block;
+  max-width: none;
+}
+
+/* ------------------------------------------------------------ camera */
+
+/* The 3:4 picture at 1.6× of "cover" size for the 4:5 frame. */
+.scene--chennai-arrival .ca-cam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 160%;
+  height: 170.667%;
+  transform-origin: 0 0;
+  transform:
+    translate(
+      calc((0.5 - var(--ca-z) * 0.5) / 1.6 * 100%),
+      calc((0.5 - 1.06667 * var(--ca-z) * var(--ca-fy)) / 1.70667 * 100%)
+    )
+    scale(calc(var(--ca-z) / 1.6));
+  will-change: transform;
+}
+
+.scene--chennai-arrival .ca-sketch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1) sepia(0.3) contrast(1.2) brightness(1.12);
+}
+
+/*
+ * The colour copy. .ca-wash is 2.12 picture-heights tall: transparent on top,
+ * a 0.12-high soft edge, opaque below. It slides up by 1.12 × fill while the
+ * picture inside slides down by the same distance, so the edge climbs the tower.
+ */
+.scene--chennai-arrival .ca-wash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 212%;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 47.17%,
+    rgb(0 0 0 / 0.2) 48.8%,
+    rgb(0 0 0 / 0.65) 50.6%,
+    #000 52.83%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 47.17%,
+    rgb(0 0 0 / 0.2) 48.8%,
+    rgb(0 0 0 / 0.65) 50.6%,
+    #000 52.83%
+  );
+  transform: translateY(calc(var(--ca-fill) * -52.83%));
+  will-change: transform;
+}
+
+.scene--chennai-arrival .ca-paint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 47.17%;
+  transform: translateY(calc(var(--ca-fill) * 112%));
+  will-change: transform;
+}
+
+/* A twinkle on the central kalasam once the colour reaches it. */
+.scene--chennai-arrival .ca-glint {
+  position: absolute;
+  left: 50%;
+  top: 7.6%;
+  width: 4%;
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  fill: #fffbe8;
+  opacity: var(--ca-glint);
+  animation: chennai-arrival-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+/* ------------------------------------------------------------- light */
+
+.scene--chennai-arrival .ca-dawn,
+.scene--chennai-arrival .ca-sun,
+.scene--chennai-arrival .ca-petals {
+  position: absolute;
+  pointer-events: none;
+}
+
+.scene--chennai-arrival .ca-dawn {
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(112 108 168 / 0.5),
+    rgb(208 146 150 / 0.3) 50%,
+    rgb(246 190 140 / 0.22)
+  );
+  opacity: var(--ca-dawn);
+}
+
+.scene--chennai-arrival .ca-sun {
+  top: -38%;
+  right: -40%;
+  width: 95%;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 250 228 / 0.9),
+    rgb(255 228 164 / 0.5) 38%,
+    rgb(255 214 140 / 0.16) 70%,
+    rgb(255 214 140 / 0)
+  );
+  opacity: var(--ca-sun);
+  transform: translateY(calc((1 - var(--ca-sun)) * 30%));
+  will-change: transform, opacity;
+}
+
+/* -------------------------------------------------------- the couple */
+
+/*
+ * A cut-out of the couple from a Gemini edit of the same picture, so it sits
+ * pixel-aligned on the kolam. The box is in picture percentages; re-run
+ * extract-couple.sh and paste its numbers when the art changes.
+ */
+.scene--chennai-arrival .ca-couple {
+  position: absolute;
+  left: 36.528%;
+  top: 63.229%;
+  width: 27.5%;
+  height: auto;
+  opacity: var(--ca-couple);
+  will-change: opacity;
+}
+
+/* ------------------------------------------------------------ petals */
+
+.scene--chennai-arrival .ca-petals {
+  inset: 0;
+  opacity: var(--ca-couple);
+}
+
+/* Each <i> is a full-height column so translateY(100%) is one frame height. */
+.scene--chennai-arrival .ca-petals i {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--s, 2.2%);
+  height: 100%;
+  transform: translateY(var(--y));
+  animation: chennai-arrival-petal-fall var(--d) linear var(--dl) infinite;
+}
+
+.scene--chennai-arrival .ca-petals i::before {
+  content: "";
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 80% 0 80% 0;
+  background: var(--c);
+  box-shadow: inset -1px -1px 0 rgb(122 31 43 / 0.25);
+  animation: chennai-arrival-petal-sway calc(var(--d) / 3) ease-in-out var(--dl) infinite alternate;
+}
+
+.scene--chennai-arrival .ca-petals i:nth-child(1) { --x: 8%;  --y: 18%; --d: 9s;   --dl: -1s; --c: #f2a531; }
+.scene--chennai-arrival .ca-petals i:nth-child(2) { --x: 20%; --y: 52%; --d: 11s;  --dl: -6s; --c: #fffaf0; --s: 1.8%; }
+.scene--chennai-arrival .ca-petals i:nth-child(3) { --x: 31%; --y: 8%;  --d: 8s;   --dl: -3s; --c: #e86f8a; }
+.scene--chennai-arrival .ca-petals i:nth-child(4) { --x: 43%; --y: 34%; --d: 10s;  --dl: -8s; --c: #e8772e; --s: 2.6%; }
+.scene--chennai-arrival .ca-petals i:nth-child(5) { --x: 58%; --y: 12%; --d: 9.5s; --dl: -4s; --c: #fffaf0; }
+.scene--chennai-arrival .ca-petals i:nth-child(6) { --x: 69%; --y: 44%; --d: 12s;  --dl: -9s; --c: #f2a531; --s: 1.8%; }
+.scene--chennai-arrival .ca-petals i:nth-child(7) { --x: 81%; --y: 26%; --d: 8.5s; --dl: -2s; --c: #e86f8a; }
+.scene--chennai-arrival .ca-petals i:nth-child(8) { --x: 91%; --y: 60%; --d: 10.5s; --dl: -7s; --c: #e8772e; --s: 2.6%; }
+
+@keyframes chennai-arrival-petal-fall {
+  from { transform: translateY(-8%); }
+  to   { transform: translateY(100%); }
+}
+
+@keyframes chennai-arrival-petal-sway {
+  from { transform: translateX(-70%) rotate(-30deg); }
+  to   { transform: translateX(70%) rotate(40deg); }
+}
+
+@keyframes chennai-arrival-twinkle {
+  from { scale: 0.75; rotate: 0deg; }
+  to   { scale: 1.15; rotate: 20deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene--chennai-arrival .ca-glint,
+  .scene--chennai-arrival .ca-petals i,
+  .scene--chennai-arrival .ca-petals i::before {
+    animation: none;
+  }
+}
