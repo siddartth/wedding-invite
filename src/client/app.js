@@ -65,8 +65,9 @@
 
   // -------------------------------------------------------------- language pill
   // The glossy gem slides to the chosen language, then the page changes. The guest's place is kept:
-  // the section they were reading, and how far into it, is handed to the next page. A section is used
-  // rather than a pixel offset because the Tamil and Telugu pages are taller than the English one.
+  // the section (or story chapter) they were reading, and how far into it, is handed to the next page.
+  // A section is used rather than a pixel offset because the Tamil and Telugu pages are taller than the
+  // English one. Story tracks are the same height in every language, so a scene comes back at about the same --p.
   var PLACE_KEY = 'invite-lang-place';
 
   var session = function () {
@@ -78,7 +79,7 @@
   };
 
   var pageSections = function () {
-    return Array.prototype.filter.call(document.querySelectorAll('main > section, body > footer'), function (el) {
+    return Array.prototype.filter.call(document.querySelectorAll('main > section, .story-chapter, body > footer'), function (el) {
       return el.offsetHeight > 0;
     });
   };
@@ -204,6 +205,134 @@
       markCurrent(pageLink);
       settleThumb();
     });
+  }
+
+  // -------------------------------------------------------------- story scenes
+  // Each animated chapter is a tall track whose stage (title and scene) pins centred on screen; CSS
+  // centres it using --stage-h, the stage height measured here. --p on the scene runs from 0, when the
+  // stage pins, to 1, when the track ends and the stage scrolls away. Only tracks on screen are
+  // measured, at most once per frame.
+  var tracks = Array.prototype.map
+    .call(document.querySelectorAll('[data-story-track]'), function (track) {
+      var scene = track.querySelector('.scene');
+      var poster = scene ? parseFloat(scene.getAttribute('data-poster')) : NaN;
+      return {
+        track: track,
+        stage: track.querySelector('.story-stage'),
+        scene: scene,
+        poster: poster >= 0 && poster <= 1 ? poster : 0,
+        p: null,
+        stageH: null,
+      };
+    })
+    .filter(function (t) {
+      return t.stage && t.scene;
+    });
+
+  if (tracks.length) {
+    var stillScenes = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var onScreen = window.IntersectionObserver ? [] : tracks.slice();
+    var sceneFrame = 0;
+    var scenesOn = false;
+    var stagesResized = true;
+
+    var setP = function (t, p) {
+      if (p === t.p) return;
+      t.p = p;
+      t.scene.style.setProperty('--p', String(p));
+    };
+
+    var measureStages = function () {
+      var heights = tracks.map(function (t) {
+        return t.stage.offsetHeight;
+      });
+      tracks.forEach(function (t, i) {
+        if (heights[i] === t.stageH) return;
+        t.stageH = heights[i];
+        t.stage.style.setProperty('--stage-h', heights[i] + 'px');
+      });
+      stagesResized = false;
+    };
+
+    // How far the pinned stage has travelled down its track.
+    var progressOf = function (t) {
+      var box = t.track.getBoundingClientRect();
+      var stage = t.stage.getBoundingClientRect();
+      var run = box.height - stage.height;
+      if (run < 1) return t.poster;
+      var p = Math.min(Math.max((stage.top - box.top) / run, 0), 1);
+      return Math.round(p * 10000) / 10000;
+    };
+
+    // Measure every track first, then write, so the browser lays the page out only once.
+    var updateScenes = function (list) {
+      if (stagesResized) measureStages();
+      var values = list.map(progressOf);
+      list.forEach(function (t, i) {
+        setP(t, values[i]);
+      });
+    };
+
+    var onSceneFrame = function () {
+      sceneFrame = 0;
+      if (scenesOn) updateScenes(onScreen);
+    };
+
+    var queueScenes = function () {
+      if (scenesOn && !sceneFrame && onScreen.length) sceneFrame = requestAnimationFrame(onSceneFrame);
+    };
+
+    if (window.IntersectionObserver) {
+      var watcher = new IntersectionObserver(function (entries) {
+        var left = [];
+        entries.forEach(function (entry) {
+          var t = tracks.filter(function (item) {
+            return item.track === entry.target;
+          })[0];
+          var at = onScreen.indexOf(t);
+          if (entry.isIntersecting && at === -1) onScreen.push(t);
+          else if (!entry.isIntersecting) {
+            if (at !== -1) onScreen.splice(at, 1);
+            left.push(t);
+          }
+        });
+        // A track that has just left the screen settles exactly on 0 or 1.
+        if (scenesOn) updateScenes(left);
+        queueScenes();
+      });
+      tracks.forEach(function (t) {
+        watcher.observe(t.track);
+      });
+    }
+
+    var setScenesOn = function () {
+      scenesOn = !(stillScenes && stillScenes.matches);
+      if (scenesOn) {
+        stagesResized = true;
+        updateScenes(tracks);
+      } else {
+        if (sceneFrame) cancelAnimationFrame(sceneFrame);
+        sceneFrame = 0;
+        tracks.forEach(function (t) {
+          setP(t, t.poster);
+        });
+      }
+    };
+
+    // A new width, screen height or font can change how tall each stage is.
+    var resizeStages = function () {
+      stagesResized = true;
+      if (scenesOn && !sceneFrame) sceneFrame = requestAnimationFrame(onSceneFrame);
+    };
+
+    setScenesOn();
+    if (stillScenes) {
+      if (stillScenes.addEventListener) stillScenes.addEventListener('change', setScenesOn);
+      else if (stillScenes.addListener) stillScenes.addListener(setScenesOn);
+    }
+    window.addEventListener('scroll', queueScenes, { passive: true });
+    window.addEventListener('resize', resizeStages);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(resizeStages);
   }
 
   // ------------------------------------------------------------------ countdown

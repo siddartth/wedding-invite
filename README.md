@@ -142,7 +142,7 @@ If you get it wrong, nothing breaks. The check tells you the line number and wha
 | `blessing` | The line at the very top (*Sri Ganeshaya Namah*). Turn it off with `features.blessing`. |
 | `family` | A separate *With love from our families* section with the parents' and grandparents' lines. It is off (`features.family: false`) because the invite card already names the parents; turn it on if you want both. Use `""` to hide an optional line. |
 | `countdown` | Which event the countdown counts to (`target_event`), its heading, and the message shown after the wedding. |
-| `story` | Your story chapters: Laguna Beach, the auto journey, arriving in Chennai. Each has a place, date, title, text and picture. |
+| `story` | Your story chapters: Laguna Beach, the auto journey, arriving in Chennai. Each shows its title over a picture: a small animation that plays as guests scroll, or a still picture until that animation is ready. |
 | `venues` | Each venue's name, address, landmark and Google Maps link. Events point to a venue by its id (`main-hall`). |
 | `events` | Each event's title, description, start and end time, venue, dress code, and who sees it. |
 | `audiences` | Names for special invite links (see [Family-only events](#show-an-event-only-to-some-guests-family-only-links)). |
@@ -245,7 +245,7 @@ Under `rsvp.fields`, set each question to `"required"`, `"optional"` or `"off"`:
 
 | Picture | Setting | Tips |
 |---|---|---|
-| Story chapters | `story → chapters → image` | Landscape works best. `""` hides the picture. |
+| Story chapters | `story → chapters → image` | Only shows for a chapter without an animated scene. An upright **4:5** picture, such as 800 × 1000 pixels, fills the frame; other shapes are cropped to fit. `""` hides the picture. |
 | Couple portrait | `couple.illustration` | A portrait with a **transparent background** (PNG or WebP) about 800–1200 pixels wide looks best between the lamps. The current `assets/couple.webp` is cut out of the printed invite, so it's a little soft on large screens: if you have the original artwork at a higher resolution, upload it with a transparent background and point `couple.illustration` to it. `""` shows the monogram instead. |
 | WhatsApp link preview | `site.og_image` | **1200 × 630** pixels, under 300 KB. The current `assets/og-image.png` shows your names, both dates, the venue and the portrait; replace it if those change. |
 
@@ -261,7 +261,7 @@ Upload an MP3 to `assets` (keep it small, a few MB) and set `"url": "assets/our-
 
 #### Change the story
 
-Each chapter under `story → chapters` has `place`, `date_label`, `title`, `text` and `image`. Chapters appear in list order. In `text`, `\n\n` starts a new paragraph. To add a chapter, copy one the same way as an event; to remove one, delete its block (mind the commas).
+Each chapter under `story → chapters` has an `id`, a `title`, an `image` and `image_alt`. Chapters appear in list order, each as its title over a picture; there is no story text. A chapter with an animated scene (see [Story scenes](#story-scenes)) shows that instead of `image`. Scenes are matched to chapters by `id`, so don't change the `id` of a chapter that has one. `image_alt` describes the scene or picture for guests who use a screen reader, so update it when the picture changes. To add a chapter, copy one the same way as an event; to remove one, delete its block (mind the commas).
 
 ### Did my change work?
 
@@ -317,7 +317,7 @@ npm run preview     # serve dist/ at http://localhost:4173
 npm run dev         # build + preview
 ```
 
-**How it works:** `scripts/build.mjs` validates `config.json` against [`schema/config.schema.json`](schema/config.schema.json) plus extra checks in `src/lib/config.mjs`, such as venue references, end after start, assets existing and friendly JSON syntax errors. It then pre-renders one static page per language (`/`, `/ta/`, `/te/`) with all text, dates and link-preview tags baked in, so pages work even for link-preview crawlers that don't run JavaScript. It also writes `.ics` calendar files per event, per language and per invite group. A small script, `src/client/app.js`, adds the countdown, the music button, invite-link events and the RSVP form. Fonts are self-hosted: EB Garamond for English text, Great Vibes for the script names, and Noto Sans/Serif Tamil and Telugu subsets, so the scripts render consistently on older phones. The garlands, lamps, kolam knot and dividers are hand-written SVGs in `assets/decor/`, so they stay sharp at any size and take their gold from `theme.accent`.
+**How it works:** `scripts/build.mjs` validates `config.json` against [`schema/config.schema.json`](schema/config.schema.json) plus extra checks in `src/lib/config.mjs`, such as venue references, end after start, assets existing and friendly JSON syntax errors. It then pre-renders one static page per language (`/`, `/ta/`, `/te/`) with all text, dates and link-preview tags baked in, so pages work even for link-preview crawlers that don't run JavaScript. It also writes `.ics` calendar files per event, per language and per invite group. A small script, `src/client/app.js`, adds the story scroll animations, the countdown, the music button, invite-link events and the RSVP form. Fonts are self-hosted: EB Garamond for English text, Great Vibes for the script names, and Noto Sans/Serif Tamil and Telugu subsets, so the scripts render consistently on older phones. The garlands, lamps, kolam knot and dividers are hand-written SVGs in `assets/decor/`, so they stay sharp at any size and take their gold from `theme.accent`.
 
 The RSVP form posts JSON with `Content-Type: text/plain`, because Apps Script can't answer a CORS preflight. `apps-script/Code.gs` validates the request, takes a lock, applies the per-minute limit and appends the row. Responses are `{ok:true}` or `{ok:false, error}`, where `error` is `invalid`, `busy`, `closed` or `server`. `busy` (and HTTP 429/503) shows the "try again in a minute" message.
 
@@ -330,6 +330,21 @@ The RSVP form posts JSON with `Content-Type: text/plain`, because Apps Script ca
 | `scripts/validate.mjs`, `scripts/build.mjs`, `scripts/preview.mjs` | Check, build, local preview |
 | `src/lib/` | Config loading and checks, page rendering, translations and dates, calendar files |
 | `src/client/app.js`, `src/styles/main.css` | Browser script and styles |
+| `src/story/<chapter id>/` | Animated story scenes (`scene.html`, `scene.css`); their pictures are in `assets/story/<chapter id>/` |
 | `assets/` | Pictures, favicon, link-preview image (copied to the site as-is) |
 | `apps-script/Code.gs` | RSVP receiver for Google Apps Script |
 | `test/` | `node --test` suites |
+
+### Story scenes
+
+Each story chapter can have a small animation that plays as the guest scrolls. A chapter with a scene is a scroll track 2 screens high. Its title and picture frame scroll up like the rest of the page until they are centred below the language pill, stay pinned there while the guest scrolls about one more screen, then scroll away. `app.js` sets `--p` on the scene from **0**, as the frame pins, to **1**, just as it scrolls away; it holds 0 before and 1 after. The scene uses `--p` in its CSS, e.g. `transform: translateX(calc(var(--p) * -60%))`. A chapter without a scene shows its still `image` in the same frame.
+
+A scene is two files plus its pictures, matched to a chapter by its `id`:
+
+- **`src/story/<id>/scene.html`:** exactly one top-level element, `<div class="scene scene--<id>" data-poster="P" style="--p:P">…</div>`, holding layered `<img>`s and/or inline `<svg>`. No `<script>`, `on…=` attributes or `javascript:` links. Write picture paths from the site root without a leading slash, like `src="assets/story/<id>/sky.webp"`; the build fixes them for the `/ta/` and `/te/` pages and adds `loading="lazy" decoding="async"` to each `<img>`. Use `alt=""` on the layers, because the frame carries the chapter's `image_alt` as its label.
+- **`src/story/<id>/scene.css`:** every selector must include `.scene--<id>` (inside `@media` and `@supports` too). `url(assets/…)` works. The build adds it to `assets/main.css`.
+- **`assets/story/<id>/`:** the pictures. WebP or PNG with transparency for layers; keep the total small, because guests open the invite on phones.
+- **The frame** is 4:5 (width:height) and clips anything outside it. The scene fills it at 100% × 100%. It is about 250 CSS pixels wide on the smallest phones, 320–345 on most phones and up to 560 on large screens, and smaller still on short screens (about 180 on a phone held sideways), so size and position layers in `%`, not pixels.
+- **The poster value P** (0–1) is the moment shown when the animation can't play: without JavaScript, and for guests who have reduced motion switched on. Pick a moment that tells the chapter's story on its own.
+
+The build stops with a message naming the file when a scene breaks these rules, when a picture it links to is missing, or when an element `id` or `@keyframes` name is also used elsewhere on the page or in another scene. Prefix ids and keyframe names with the scene id, like `laguna-beach-stars`. A folder in `src/story/` whose name matches no chapter id is reported but left out.

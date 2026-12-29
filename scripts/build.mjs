@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // Builds the static site into dist/: one page per language, calendar files, fonts and assets.
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, ROOT_DIR } from '../src/lib/config.mjs';
 import { t } from '../src/lib/i18n.mjs';
 import { buildIcs } from '../src/lib/ics.mjs';
 import { escapeHtml, pagePath, renderPage, venueText, visibleEvents } from '../src/lib/render.mjs';
+import { bundleSceneCss, loadScenes } from '../src/lib/scenes.mjs';
 
 const FONTS = [
   ['noto-sans', ['latin-400', 'latin-600', 'latin-ext-400', 'latin-ext-600']],
@@ -25,11 +26,13 @@ const MAX_AUDIENCE_COMBINATIONS = 5;
 /**
  * @param {object} [opts]
  * @param {string} [opts.rootDir] Folder holding config.json and assets/ (defaults to the repo).
+ * @param {string} [opts.scenesDir] Folder holding the story scenes, one sub-folder per chapter id.
  */
 export function build({
   rootDir = ROOT_DIR,
   configPath = path.join(rootDir, 'config.json'),
   outDir = path.join(ROOT_DIR, 'dist'),
+  scenesDir = path.join(ROOT_DIR, 'src/story'),
   siteUrl = process.env.SITE_URL ?? '',
   quiet = false,
 } = {}) {
@@ -37,6 +40,17 @@ export function build({
   if (!ok) {
     const lines = errors.map((e) => `  - ${[e.line ? `line ${e.line}` : null, e.path].filter(Boolean).join(', ')}: ${e.message}`);
     throw new Error(`config.json has problems — run "npm run validate" for details:\n${lines.join('\n')}`);
+  }
+  const baseCss = readFileSync(path.join(ROOT_DIR, 'src/styles/main.css'), 'utf8');
+  const chapterIds = config.story.chapters.map((c) => c.id);
+  const { scenes, errors: sceneErrors } = loadScenes({ scenesDir, rootDir, ids: config.features.story ? chapterIds : [], pageCss: baseCss });
+  if (sceneErrors.length) {
+    throw new Error(`The story scenes have problems:\n${[...new Set(sceneErrors)].map((e) => `  - ${e}`).join('\n')}`);
+  }
+  if (!quiet) {
+    for (const dir of strayScenes(scenesDir, chapterIds)) {
+      console.warn(`! ${path.relative(process.cwd(), path.join(scenesDir, dir)) || dir}/ is not used: no chapter in config.json has the id "${dir}".`);
+    }
   }
   siteUrl = (siteUrl || config.site.url || '').trim();
   if (siteUrl && !siteUrl.endsWith('/')) siteUrl += '/';
@@ -46,7 +60,7 @@ export function build({
   mkdirSync(assetsOut, { recursive: true });
 
   cpSync(path.join(rootDir, 'assets'), assetsOut, { recursive: true });
-  const css = readFileSync(path.join(ROOT_DIR, 'src/styles/main.css'), 'utf8');
+  const css = baseCss + Object.entries(scenes).map(([id, scene]) => bundleSceneCss(scene.css, id)).join('');
   const js = readFileSync(path.join(ROOT_DIR, 'src/client/app.js'), 'utf8');
   writeFileSync(path.join(assetsOut, 'main.css'), css);
   writeFileSync(path.join(assetsOut, 'app.js'), js);
@@ -61,7 +75,9 @@ export function build({
   for (const lang of config.site.languages) {
     const pageDir = path.join(outDir, pagePath(lang, config));
     mkdirSync(pageDir, { recursive: true });
-    writeFileSync(path.join(pageDir, 'index.html'), renderPage({ config, lang, siteUrl, version, audienceCalendars }));
+    const page = renderPage({ config, lang, siteUrl, version, audienceCalendars, scenes });
+    checkSceneIds(page, scenes, scenesDir);
+    writeFileSync(path.join(pageDir, 'index.html'), page);
     writeCalendars({ config, lang, events, audienceCalendars, outDir, siteUrl });
   }
   writeFileSync(path.join(outDir, '404.html'), render404(config, siteUrl, version));
@@ -71,6 +87,27 @@ export function build({
     console.log(`✔ Built ${config.site.languages.length} page(s) (${pages}) into ${path.relative(process.cwd(), outDir) || '.'}${siteUrl ? ` for ${siteUrl}` : ''}`);
   }
   return { config, outDir, version };
+}
+
+/** Scene folders that no chapter uses (usually a renamed chapter id or a typo). */
+function strayScenes(scenesDir, chapterIds) {
+  if (!existsSync(scenesDir)) return [];
+  return readdirSync(scenesDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !chapterIds.includes(d.name) && existsSync(path.join(scenesDir, d.name, 'scene.html')))
+    .map((d) => d.name);
+}
+
+/** An id inside a scene must not also be used elsewhere on the page. */
+function checkSceneIds(page, scenes, scenesDir) {
+  const counts = new Map();
+  for (const m of page.matchAll(/\sid\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+    const id = m[1] ?? m[2];
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const problems = Object.entries(scenes).flatMap(([sceneId, scene]) =>
+    scene.ids.filter((id) => counts.get(id) > 1).map((id) => `  - ${path.relative(process.cwd(), path.join(scenesDir, sceneId, 'scene.html'))}: id="${id}" is already used on the page. Rename it, like id="${sceneId}-${id}".`),
+  );
+  if (problems.length) throw new Error(`The story scenes have problems:\n${problems.join('\n')}`);
 }
 
 function buildFonts(fontsOut) {

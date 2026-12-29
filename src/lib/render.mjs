@@ -1,6 +1,7 @@
 import { t, paragraphs, formatLongDate, formatDate, formatTimeRange, formatDateTimeRange, spansDays } from './i18n.mjs';
 import { googleCalendarUrl } from './ics.mjs';
 import { LANGUAGE_NAMES } from './config.mjs';
+import { localizeSceneHtml } from './scenes.mjs';
 
 // ----------------------------------------------------------- HTML templating
 
@@ -110,13 +111,14 @@ function eventWhen(event, { lang, tz, L }) {
  * @param {string} [opts.siteUrl] Absolute base URL of the site, if known (for link previews).
  * @param {string} opts.version Cache-busting token for CSS/JS.
  * @param {Record<string,string[]>} opts.audienceCalendars Map of audience-set key → available "all" calendar.
+ * @param {Record<string,{html:string}>} [opts.scenes] Story scenes by chapter id (see src/lib/scenes.mjs).
  */
-export function renderPage({ config, lang, siteUrl = '', version, audienceCalendars = {} }) {
+export function renderPage({ config, lang, siteUrl = '', version, audienceCalendars = {}, scenes = {} }) {
   const { site, features, theme } = config;
   const tz = site.timezone;
   const href = makeHref(lang, config);
   const L = (value) => t(value, lang);
-  const ctx = { config, lang, tz, href, L };
+  const ctx = { config, lang, tz, href, L, scenes };
 
   const base = siteUrl ? ensureSlash(siteUrl) : '';
   const canonical = base ? base + pagePath(lang, config) : '';
@@ -130,6 +132,7 @@ export function renderPage({ config, lang, siteUrl = '', version, audienceCalend
   const head = html`
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>document.documentElement.classList.add('js')</script>
 <title>${title}</title>
 <meta name="description" content="${description}">
 ${site.allow_search_engines ? '' : html`<meta name="robots" content="noindex, nofollow">`}
@@ -315,28 +318,31 @@ function renderCountdown({ config, L }, event) {
 </section>`;
 }
 
-function renderStory({ config, href, L }) {
+function renderStory({ config, href, L, scenes }) {
   const { story } = config;
   return html`
 <section class="section story" aria-labelledby="story-heading">
   <h2 id="story-heading">${L(story.heading)}</h2>
-  ${L(story.intro) ? para(L(story.intro), 'story-intro') : ''}
-  <ol class="timeline">
-    ${story.chapters.map(
-      (chapter, i) => html`
-    <li class="chapter" id="story-${chapter.id}">
-      ${chapter.image
-        ? html`<img class="chapter-image" src="${href(chapter.image)}" alt="${L(chapter.image_alt)}" width="640" height="400" loading="lazy" decoding="async">`
-        : ''}
-      <div class="chapter-body">
-        <p class="chapter-meta"><span class="chapter-number">${String(i + 1).padStart(2, '0')}</span>${[L(chapter.place), L(chapter.date_label)].filter(Boolean).join(' · ')}</p>
-        <h3>${L(chapter.title)}</h3>
-        ${para(L(chapter.text))}
-      </div>
-    </li>`,
-    )}
+  <ol class="story-chapters">
+    ${story.chapters.map((chapter) => renderChapter(chapter, { href, L, scene: scenes[chapter.id] }))}
   </ol>
 </section>`;
+}
+
+/** A chapter is its title and a 4:5 picture frame: the animated scene if there is one, else the still image. */
+function renderChapter(chapter, { href, L, scene }) {
+  const alt = L(chapter.image_alt);
+  const label = alt ? html` role="img" aria-label="${alt}"` : raw(' aria-hidden="true"');
+  let picture = '';
+  if (scene) picture = raw(localizeSceneHtml(scene.html, href('assets/')));
+  else if (chapter.image) picture = html`<img class="story-still" src="${href(chapter.image)}" alt="" loading="lazy" decoding="async">`;
+  return html`
+    <li class="story-chapter${scene ? ' story-chapter--scene' : ''}" id="story-${chapter.id}"${scene ? raw(' data-story-track') : ''}>
+      <div class="story-stage">
+        <h3 class="story-title">${L(chapter.title)}</h3>
+        ${picture ? html`<div class="story-frame"${label}>${picture}</div>` : ''}
+      </div>
+    </li>`;
 }
 
 function renderEvents(ctx, events) {
