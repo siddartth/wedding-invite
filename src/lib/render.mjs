@@ -152,15 +152,14 @@ ${base ? site.languages.map((l) => html`<link rel="alternate" hreflang="${l}" hr
 <link rel="stylesheet" href="${href(`assets/main.css?v=${version}`)}">
 <style>:root{--primary:${theme.primary};--accent:${theme.accent};--bg:${theme.background};--surface:${theme.surface};--text:${theme.text}}</style>`;
 
+  const intro = [renderHero(ctx, countdownEvent), features.family ? renderFamily(ctx) : '', features.countdown && countdownEvent ? renderCountdown(ctx, countdownEvent) : ''];
+  const later = [events.length ? renderEvents(ctx, events) : '', features.rsvp ? renderRsvp(ctx, events) : ''].filter(Boolean);
+  const chapters = features.story ? config.story.chapters.filter((chapter) => scenes[chapter.id]) : [];
+
   const body = html`
 ${renderTopbar(ctx)}
 <main id="main">
-${renderHero(ctx, countdownEvent)}
-${features.family ? renderFamily(ctx) : ''}
-${features.countdown && countdownEvent ? renderCountdown(ctx, countdownEvent) : ''}
-${features.story && config.story.chapters.length ? renderStory(ctx) : ''}
-${events.length ? renderEvents(ctx, events) : ''}
-${features.rsvp ? renderRsvp(ctx, events) : ''}
+${interleaveStory(ctx, intro, later, chapters)}
 </main>
 ${renderFooter(ctx)}
 ${features.music && config.music.url ? html`<audio id="music" src="${href(config.music.url)}" preload="none"${config.music.loop ? raw(' loop') : ''}></audio>` : ''}
@@ -318,32 +317,42 @@ function renderCountdown({ config, L }, event) {
 </section>`;
 }
 
-function renderStory({ config, href, L, scenes }) {
-  const { story } = config;
-  return html`
-<section class="section story" aria-labelledby="story-heading">
-  <h2 id="story-heading">${L(story.heading)}</h2>
-  <ol class="story-chapters">
-    ${story.chapters.map((chapter) => renderChapter(chapter, { href, L, scene: scenes[chapter.id] }))}
-  </ol>
-</section>`;
+/**
+ * The story has no section of its own: each chapter with a scene is a window between the content
+ * sections, and its scene is the page background while the window passes (see the story part of
+ * main.css and app.js). Chapters without a scene are left out until theirs lands. Windows are spread
+ * over the gaps before each later section (events, RSVP), earlier gaps taking any extra, so with three
+ * two play after the hero and the last one leads into the RSVP; with two, one leads into each.
+ */
+function interleaveStory(ctx, intro, later, chapters) {
+  const windows = chapters.map((chapter) => renderChapter(chapter, { href: ctx.href, L: ctx.L, scene: ctx.scenes[chapter.id] }));
+  const gaps = Math.max(later.length, 1);
+  const blocks = [...intro];
+  let next = 0;
+  for (let gap = 0; gap < gaps; gap++) {
+    const count = Math.floor(windows.length / gaps) + (gap < windows.length % gaps ? 1 : 0);
+    blocks.push(...windows.slice(next, next + count));
+    next += count;
+    if (later[gap]) blocks.push(later[gap]);
+  }
+  return blocks;
 }
 
-/** A chapter is its title and a 4:5 picture frame: the animated scene if there is one, else the still image. */
+/**
+ * A chapter is a window: its title as a caption and its animated scene. With JavaScript the scene is
+ * fixed behind the page, covering the screen; without it, it is a 4:5 framed poster in the page.
+ */
 function renderChapter(chapter, { href, L, scene }) {
   const alt = L(chapter.image_alt);
   const label = alt ? html` role="img" aria-label="${alt}"` : raw(' aria-hidden="true"');
-  let picture = '';
-  if (scene) picture = raw(localizeSceneHtml(scene.html, href('assets/')));
-  else if (chapter.image) picture = html`<img class="story-still" src="${href(chapter.image)}" alt="" loading="lazy" decoding="async">`;
-  const track = scene ? (scene.track ? raw(` data-story-track style="--track:${scene.track}"`) : raw(' data-story-track')) : '';
+  const track = scene.track ? raw(` style="--track:${scene.track}"`) : '';
   return html`
-    <li class="story-chapter${scene ? ' story-chapter--scene' : ''}" id="story-${chapter.id}"${track}>
-      <div class="story-stage">
-        <h3 class="story-title">${L(chapter.title)}</h3>
-        ${picture ? html`<div class="story-frame"${label}>${picture}</div>` : ''}
-      </div>
-    </li>`;
+<figure class="story-window" id="story-${chapter.id}" data-story-window${track}>
+  <figcaption class="story-caption"><span>${L(chapter.title)}</span></figcaption>
+  <div class="story-backdrop">
+    <div class="story-frame"${label}>${raw(localizeSceneHtml(scene.html, href('assets/')))}</div>
+  </div>
+</figure>`;
 }
 
 function renderEvents(ctx, events) {

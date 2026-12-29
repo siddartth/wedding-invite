@@ -149,7 +149,7 @@
   },
 
   "story": {
-    "_help": "Chapters appear in this order, each as its title over a picture. A chapter with an animated scene (src/story/<id>/, matched by id) shows the scene; otherwise it shows image: a file in assets/ or an https:// link (upright 4:5 pictures fit best), or \"\" for none. image_alt describes the picture for guests who use a screen reader.",
+    "_help": "Chapters appear in this order behind the page, each with its title as a caption. Only a chapter with an animated scene (src/story/<id>/, matched by id) is shown; one without a scene is left out until its scene is added. image is not shown at the moment. image_alt describes the scene for guests who use a screen reader.",
     "_review": "Tamil and Telugu titles and picture descriptions are drafts — please have a native speaker check them, including the new Laguna Beach title (\"எங்கள் கதை தொடங்கிய இடம்\", \"మా కథ మొదలైన చోటు\").",
     "heading": { "en": "Our Story", "ta": "எங்கள் கதை", "te": "మా కథ" },
     "chapters": [

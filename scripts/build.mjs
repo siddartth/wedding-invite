@@ -51,6 +51,11 @@ export function build({
     for (const dir of strayScenes(scenesDir, chapterIds)) {
       console.warn(`! ${path.relative(process.cwd(), path.join(scenesDir, dir)) || dir}/ is not used: no chapter in config.json has the id "${dir}".`);
     }
+    if (config.features.story) {
+      for (const id of chapterIds.filter((id) => !scenes[id])) {
+        console.warn(`! The story chapter "${id}" is not shown yet: it has no scene (${path.relative(process.cwd(), path.join(scenesDir, id))}/scene.html).`);
+      }
+    }
   }
   siteUrl = (siteUrl || config.site.url || '').trim();
   if (siteUrl && !siteUrl.endsWith('/')) siteUrl += '/';

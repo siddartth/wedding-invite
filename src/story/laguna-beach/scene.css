@@ -14,19 +14,7 @@
      .84  → 1    pull back to the whole painting     .86 → .96  shooting star */
 
 .scene--laguna-beach {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  isolation: isolate;
-  contain: paint;
-  background: #101a3c;
-}
-
-/* ------------------------------------------------------------- camera */
-
-.scene--laguna-beach .lb-cam {
-  /* view centre (--cx, --cy, as fractions of the painting) and zoom (--z), eased per phase */
+  /* camera: view centre (--cx, --cy, as fractions of the painting) and zoom (--z), eased per phase */
   --s1: clamp(0, (var(--p) - 0.12) / 0.28, 1);
   --s2: clamp(0, (var(--p) - 0.4) / 0.18, 1);
   --s3: clamp(0, (var(--p) - 0.84) / 0.16, 1);
@@ -42,6 +30,28 @@
   --mx: calc((1 - var(--mt)) * (1 - var(--mt)) * 760 + 2 * (1 - var(--mt)) * var(--mt) * 1029.5 + var(--mt) * var(--mt) * 1156);
   --my: calc((1 - var(--mt)) * (1 - var(--mt)) * 96 + 2 * (1 - var(--mt)) * var(--mt) * 133 + var(--mt) * var(--mt) * 232);
 
+  /* What a short screen (the page background on a wide one) keeps in view, as a painting height
+     (--lb-fy): the two of them, then up to Orion, up a little more for the shooting star, and once it
+     has crossed, back down to them pointing up. --scene-fy is that point in the scene; --scene-fx
+     leans right as the view pulls back so a narrow screen keeps the Forest Ave sign. */
+  --lb-dt: clamp(0, (var(--p) - 0.9) / 0.1, 1);
+  --lb-down: calc(var(--lb-dt) * var(--lb-dt) * (3 - 2 * var(--lb-dt)));
+  --lb-fy: calc(0.68 - 0.49 * var(--e1) + 0.37 * var(--lb-down) - 0.32 * var(--mt) * (1 - var(--mt)));
+  --scene-fy: calc(0.5 + var(--z) * (var(--lb-fy) - var(--cy)));
+  --scene-fx: calc(0.5 + 0.06 * var(--e3));
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  contain: paint;
+  background: #101a3c;
+}
+
+/* ------------------------------------------------------------- camera */
+
+.scene--laguna-beach .lb-cam {
   position: absolute;
   inset: 0;
   transform-origin: 0 0;

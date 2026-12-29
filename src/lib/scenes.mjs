@@ -248,7 +248,7 @@ function checkUrls(urls, rootDir) {
 
 /**
  * Loads the scenes for the given chapter ids. Chapters without src/story/<id>/scene.html are skipped
- * (they show their still picture instead).
+ * (they are left out of the page until their scene lands).
  * @param {object} opts
  * @param {string} opts.scenesDir Folder holding one sub-folder per chapter id.
  * @param {string} opts.rootDir Site folder holding assets/.

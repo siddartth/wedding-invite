@@ -924,58 +924,52 @@ body:lang(te) .countdown-label {
 }
 
 /* ------------------------------------------------------------------ story */
-/* Each chapter is its title and a 4:5 picture frame. A chapter with an animated scene
-   (src/story/<id>/) is a tall scroll track: its title and frame stay pinned mid-screen while app.js
-   turns the stage's progress through the track into --p (0 → 1) on the scene. Without JavaScript,
-   or with reduced motion, the track collapses and the scene shows its poster frame. */
+/* The story has no section of its own. Each chapter with a scene is a window between the content
+   sections (render.mjs): its title is a caption and its scene (src/story/<id>/) is the page background
+   while the window passes. With JavaScript the scene's .story-backdrop is fixed behind the whole page,
+   its 4:5 box scaled to cover the screen; app.js turns each window's progress into --p (0 when its top
+   reaches the top of the screen, 1 when its bottom reaches the bottom) and dissolves one backdrop into
+   the next in the screen between two windows. The first backdrop shows from the top of the page and
+   the last holds its final frame to the end. The content sections sit on cream cards over it, and the
+   garlands show only beside the cards. Without JavaScript each chapter is its caption over a framed
+   poster. */
 
-.story-chapters {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.story-window {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 2.5rem;
+  text-align: center;
 }
 
-.story-chapter + .story-chapter {
-  margin-top: 2.5rem;
-}
-
-.story-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-.story-title {
-  margin: 0;
+.story-caption {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-serif);
   font-size: clamp(1.35rem, 5vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--primary);
+  text-wrap: balance;
 }
 
-body:lang(ta) .story-title,
-body:lang(te) .story-title {
+body:lang(ta) .story-caption,
+body:lang(te) .story-caption {
   font-size: clamp(1.15rem, 4.4vw, 1.4rem);
   line-height: 1.45;
 }
 
-/* As wide as the page allows, up to 560px, and short enough to fit on screen under the title. */
+/* As wide as the page allows, up to 560px, and short enough to fit on screen under the caption. */
 .story-frame {
   position: relative;
   width: 100%;
   max-width: 560px;
   max-width: min(560px, calc((100vh - 10rem) * 0.8));
+  margin: 0 auto;
   overflow: hidden;
-  contain: layout paint;
   isolation: isolate;
   border: 1px solid var(--accent-line);
   border-radius: 18px;
   background: var(--surface);
   box-shadow: 0 14px 34px -14px rgba(92, 20, 32, 0.35), 0 2px 6px rgba(59, 36, 24, 0.06);
-}
-
-@supports (height: 100svh) {
-  .story-frame {
-    max-width: min(560px, calc((100svh - 10rem) * 0.8));
-  }
 }
 
 /* 4:5 (width:height) without aspect-ratio, which older phones lack. */
@@ -985,8 +979,7 @@ body:lang(te) .story-title {
   padding-top: 125%;
 }
 
-.story .story-frame > .scene,
-.story .story-frame > .story-still {
+.story-frame > .scene {
   position: absolute;
   top: 0;
   left: 0;
@@ -996,34 +989,209 @@ body:lang(te) .story-title {
   overflow: hidden;
 }
 
-.story-still {
-  display: block;
-  object-fit: cover;
+/* ---- with JavaScript: the scenes are the page background */
+
+/* The garlands sit between the background and the cards, so main itself must not be a layer. */
+.js main {
+  z-index: auto;
 }
 
-/* The stage pins centred in the space below the floating pill. app.js measures its height into
-   --stage-h; until then it pins just below the pill. A scene's data-track sets --track (screens). */
+/* app.js masks the garlands out over the story windows, so they come and go with the cards. */
+.js body.motif-garlands::before,
+.js body.motif-garlands::after {
+  -webkit-mask-image: var(--garland-mask, none);
+  mask-image: var(--garland-mask, none);
+}
+
+.js main > section,
+.js .footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cream cards that let a little of the painting through. On phones they run edge to edge, joined
+   where two sections meet and fading out where they meet a story window; on wider screens they are
+   rounded cards with the painting around them. */
+.js main > section::after,
+.js .footer::after {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(251, 245, 232, 0.9);
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
+}
+
+.js .story-window + section::after,
+.js main:has(> .story-window:last-child) + .footer::after {
+  --fade-top: 2.25rem;
+}
+
+.js main > section:has(+ .story-window, + [hidden] + .story-window)::after {
+  --fade-bottom: 2.25rem;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .js main > section::after,
+  .js .footer::after {
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+  }
+}
+
+.js .story-window {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The caption pins under the language pill while its window is on screen. */
+.js [data-story-window] .story-caption {
+  position: -webkit-sticky;
+  position: sticky;
+  top: calc(var(--topbar-height) + 0.4rem);
+  z-index: 2;
+  margin: 0;
+  padding: 0 var(--gutter);
+  pointer-events: none;
+  font-size: 1.05rem;
+}
+
+.js [data-story-window] .story-caption > span {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.9);
+  box-shadow: 0 8px 22px -10px rgba(40, 18, 20, 0.55);
+}
+
+.js body:lang(ta) [data-story-window] .story-caption,
+.js body:lang(te) [data-story-window] .story-caption {
+  font-size: 0.95rem;
+}
+
+/* A window is the scroll it takes to play its scene (--track screens) plus a screen to dissolve. */
+.js [data-story-window] {
+  height: 100vh;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .js .story-chapter--scene {
-    height: calc(var(--track, 2) * 100vh);
+  .js [data-story-window] {
+    height: calc((var(--track, 2) + 0.25) * 100vh);
+  }
+}
+
+/* The backdrop is the large viewport (it does not resize as a phone's toolbar slides away). Later
+   ones stay hidden until app.js brings them in; ones far down the page are not laid out at all, so
+   their pictures load only as they get near. */
+.js .story-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+  background: #241a2c;
+  will-change: opacity;
+}
+
+.js [data-story-window] ~ [data-story-window] .story-backdrop {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.js [data-story-window] ~ [data-story-window] .story-backdrop:not(.is-near) {
+  display: none;
+}
+
+.js [data-story-window] .story-backdrop.is-on {
+  visibility: visible;
+}
+
+.js [data-story-window] .story-backdrop.is-off {
+  visibility: hidden;
+}
+
+.js .story-backdrop.is-off * {
+  animation-play-state: paused !important;
+}
+
+/* The scene's 4:5 box scaled to cover the screen. A scene may set --scene-fx and --scene-fy on its root
+   (fractions of the box, 0.5 by default; they may follow --p): the box is moved so that point is as
+   near the middle of the screen as it can be while the box still covers the screen. */
+.js .story-backdrop .story-frame {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.js .story-backdrop .story-frame::before {
+  content: none;
+}
+
+.js .story-backdrop .story-frame > .scene {
+  --story-vw: 100vw;
+  --story-vh: 100vh;
+  --story-box-w: max(var(--story-vw), 0.8 * var(--story-vh));
+  --story-box-h: calc(1.25 * var(--story-box-w));
+  width: var(--story-box-w);
+  height: var(--story-box-h);
+  transform: translate(
+    clamp(calc(var(--story-vw) - var(--story-box-w)), calc(var(--story-vw) / 2 - var(--scene-fx, 0.5) * var(--story-box-w)), 0px),
+    clamp(calc(var(--story-vh) - var(--story-box-h)), calc(var(--story-vh) / 2 - var(--scene-fy, 0.5) * var(--story-box-h)), 0px)
+  );
+}
+
+@supports (height: 100lvh) {
+  .js .story-backdrop .story-frame > .scene {
+    --story-vh: 100lvh;
+  }
+}
+
+/* The backdrop's own size, which leaves out a desktop scrollbar. */
+@supports (width: 1cqw) {
+  .js .story-backdrop {
+    container-type: size;
   }
 
-  .js .story-chapter--scene .story-stage {
-    position: -webkit-sticky;
-    position: sticky;
-    top: var(--topbar-height);
+  .js .story-backdrop .story-frame > .scene {
+    --story-vw: 100cqw;
+    --story-vh: 100cqh;
+  }
+}
+
+@media (min-width: 700px) {
+  .js main > section,
+  .js .footer {
+    margin-top: 2rem;
+    margin-bottom: 2rem;
   }
 
-  @supports (top: max(1px, 2px)) {
-    .js .story-chapter--scene .story-stage {
-      top: max(var(--topbar-height), calc((100vh + var(--topbar-height) - var(--stage-h, 100vh)) / 2));
-    }
+  .js main > section::after,
+  .js .footer::after {
+    border-radius: 28px;
+    box-shadow: 0 24px 60px -24px rgba(30, 14, 18, 0.6);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
-  @supports (height: 100svh) {
-    .js .story-chapter--scene .story-stage {
-      top: max(var(--topbar-height), calc((100svh + var(--topbar-height) - var(--stage-h, 100svh)) / 2));
-    }
+  .js main > .hero {
+    margin-top: 0;
   }
 }
 

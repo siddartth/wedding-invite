@@ -30,6 +30,9 @@
   --ca-sun: clamp(0, (var(--ca-p) - 0.45) / 0.4, 1);
   --ca-glint: clamp(0, (var(--ca-p) - 0.54) / 0.1, 1);
   --ca-couple: clamp(0, (var(--ca-p) - 0.72) / 0.18, 1);
+  /* What a short screen (the page background on a wide one) keeps in view: the camera's subject, then
+     as it pulls back, down to the doorway, Murugan and the couple. */
+  --scene-fy: calc(0.5 + 0.25 * var(--ca-pull));
 
   position: relative;
   width: 100%;
